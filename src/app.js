@@ -62,22 +62,34 @@
   $$('[data-open-project]').forEach(button=>button.addEventListener('click',()=>{
     const p=projects.find(p=>p.id===button.dataset.openProject);
     $('#project-category').textContent=p.category;$('#project-title').textContent=p.name;$('#project-overview').textContent=p.overview;
-    const diagram=$('.case-diagram');diagram.replaceChildren();diagram.hidden=p.id==='ftmball';p.diagram.forEach((label,i)=>{if(i){const arrow=document.createElement('i');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');diagram.append(arrow);}const box=document.createElement('span');box.textContent=label;diagram.append(box);});
+    const diagram=$('.case-diagram');diagram.replaceChildren();diagram.hidden=!p.diagram.length;p.diagram.forEach((label,i)=>{if(i){const arrow=document.createElement('i');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');diagram.append(arrow);}const box=document.createElement('span');box.textContent=label;diagram.append(box);});
     const body=$('.case-body');body.replaceChildren();
     [['Problem being solved',p.context],...(p.contribution?[['My development contribution',p.contribution]]:[]),['Technical approach',p.architecture],[p.id==='ftmball'?'Implemented features':'Project focus',p.focus]].forEach(([title,text])=>{const h=document.createElement('h3'),para=document.createElement('p');h.textContent=title;para.textContent=text;body.append(h,para);});
     const note=document.createElement('p');note.className='verification';note.textContent=p.note;body.append(note);
     const stack=document.createElement('ul');stack.className='stack';p.stack.forEach(t=>{const li=document.createElement('li');li.textContent=t;stack.append(li);});body.append(stack);
     if(p.screenshots){
-      const heading=document.createElement('h3');heading.textContent='Application screenshots';body.append(heading);
-      const row=document.createElement('div');row.className='ftmball-gallery';row.setAttribute('role','group');row.setAttribute('aria-label','FTMBALL screenshots');
-      p.screenshots.forEach((g,index)=>{
-        const button=document.createElement('button');button.type='button';button.className='ftmball-screen';button.setAttribute('aria-label','Enlarge FTMBALL '+g.title+' screenshot');
+      const screens=p.screenshots.filter(g=>g.showcase);
+      const showcase=document.createElement('section');showcase.className='project-showcase';showcase.setAttribute('aria-label',p.name+' application showcase');
+      const header=document.createElement('div');header.className='showcase-heading';
+      const eyebrow=document.createElement('span');eyebrow.className='mono';eyebrow.textContent=p.name+' / PRODUCT EXPERIENCE';
+      const title=document.createElement('h3');title.textContent=p.heading;header.append(eyebrow,title);showcase.append(header);
+      const row=document.createElement('div');row.className='ftmball-gallery';
+      screens.forEach((g,index)=>{
+        const button=document.createElement('button');button.type='button';button.className='ftmball-screen'+(index===0?' ftmball-screen--primary':'');button.setAttribute('aria-label','Enlarge '+p.name+' '+g.title+' screenshot');
+        const frame=document.createElement('span');frame.className='screen-frame';
+        const chrome=document.createElement('span');chrome.className='screen-chrome';chrome.setAttribute('aria-hidden','true');chrome.innerHTML='<i></i><i></i><i></i><b>'+p.name+' / WORKSPACE</b>';
         const img=document.createElement('img');Object.assign(img,{src:g.src,alt:g.alt,width:g.width,height:g.height,loading:'lazy',decoding:'async'});
-        const caption=document.createElement('span');caption.textContent=g.title;caption.className='mono';
-        button.append(img,caption);row.append(button);
-        button.addEventListener('click',()=>{activeGallery=p.screenshots;showImage(index);openDialog(lightbox,button);});
+        frame.append(chrome,img);
+        const caption=document.createElement('span');caption.className='screen-caption';
+        const label=document.createElement('span');label.textContent=g.showcase;const number=document.createElement('span');number.className='mono';number.textContent='0'+(index+1)+' / VIEW';
+        caption.append(label,number);button.append(frame,caption);row.append(button);
+        button.addEventListener('click',()=>{activeGallery=screens;showImage(index);openDialog(lightbox,button);});
       });
-      body.append(row);
+      showcase.dataset.project=p.id;showcase.append(row);body.prepend(showcase);
+      if(!motion.matches && 'IntersectionObserver' in window){
+        const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){showcase.classList.add('is-visible');observer.disconnect();}},{root:$('#project-dialog'),threshold:.08});
+        observer.observe(showcase);
+      }
     }
     if(p.repository){const link=document.createElement('a');link.href=p.repository;link.textContent='Read the source on GitHub ↗';link.className='text-link';link.target='_blank';link.rel='noopener noreferrer';body.append(link);}
     openDialog($('#project-dialog'),button);

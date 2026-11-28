@@ -80,3 +80,5 @@ No Lighthouse score is claimed. Safari, Firefox, screen readers, physical touch 
 - Real match photography or video for football; the current image is artwork.
 - ToolShare and FTMBALL repositories, real screenshots, deployment links, and specific contribution details.
 - A real CV PDF and production domain, if desired.
+
+Factory showcases use the ordered screenshots in src/content.js. The first image appears on the project card and leads the dialog. FactoryPulse uses its running dashboard, machine list, and fault filter with the bundled machines.json. FactoryFlow uses the admin and operator sample-data captures from AymaneLoussal/Factory (docs/screenshots). For its final order, keep the admin dashboard first, insert populated stock management second and a multi-product manufacturing order third, then keep the operator view if useful. Supply the actual image dimensions, caption, alternative text, and lightbox subtitle with each entry.

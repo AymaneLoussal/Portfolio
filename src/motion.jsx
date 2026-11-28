@@ -1,3 +1,4 @@
+import {setupCV} from './cv.mjs';
 import {createRoot} from 'react-dom/client';
 import {useEffect, useState} from 'react';
 import gsap from 'gsap';
@@ -54,7 +55,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     duration: 1.05,
     smoothWheel: true,
     syncTouch: false,
-    prevent: node => node.closest('dialog, #mobile-menu-drawer')
+    prevent: node => node.closest('dialog, #mobile-menu-drawer, #projects-scroll.turn-enabled')
   });
   document.documentElement.classList.add('motion-ready');
   lenis.on('scroll', ScrollTrigger.update);
@@ -65,7 +66,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.from(heading, {y: 38, opacity: 0.3, duration: 1.1, ease: 'power3.out',
       scrollTrigger: {trigger: heading, start: 'top 92%', once: true}});
   });
-  gsap.utils.toArray('.project-copy, .gallery-item, .athlete-profile, .contact-path').forEach((element) => {
+  gsap.utils.toArray('.gallery-item, .athlete-profile, .contact-path').forEach((element) => {
     gsap.from(element, {y: 32, opacity: 0.25, duration: 0.85, ease: 'power2.out',
       scrollTrigger: {trigger: element, start: 'top 96%', once: true}});
   });
@@ -112,11 +113,61 @@ function revealHero() {
   if (heroStarted) return;
   heroStarted = true;
   document.fonts.ready.then(() => {
-    if (preference.matches || scrollY > innerHeight / 2) return;
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const split = SplitText.create('.hero h1', {type: 'chars', charsClass: 'hero-letter'});
-      gsap.from(split.chars, {yPercent: 65, opacity: 0, stagger: 0.035, duration: 1, ease: 'power3.out', onComplete: () => split.revert()});
-      return () => split.revert();
+      const stage = document.querySelector('.name-stage');
+      const track = stage.querySelector('.name-track');
+      const pause = stage.querySelector('button');
+      const controller = new AbortController();
+      const options = {signal: controller.signal};
+      let visible = true;
+      let paused = false;
+      let revealed = false;
+      const loop = gsap.fromTo(track, {xPercent: -100 / 3}, {xPercent: 0, duration: 32, repeat: -1, ease: 'none', paused: true});
+      const spin = gsap.to('.name-mark', {rotation: '+=360', duration: 22, repeat: -1, ease: 'none', paused: true});
+      const sync = () => [loop, spin].forEach(tween => tween.paused(paused || !visible || !revealed));
+      const split = SplitText.create(track.querySelectorAll('.name-word'), {type: 'chars', aria: 'none'});
+      const reveal = gsap.from(split.chars, {yPercent: 45, opacity: 0, stagger: .018, duration: .7, ease: 'power3.out', onComplete() {
+        split.revert();
+        revealed = true;
+        sync();
+      }});
+      const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+      observer.observe(stage);
+      const speed = gsap.quickTo(loop, 'timeScale', {duration: .45});
+      ScrollTrigger.create({trigger: stage, start: 'top bottom', end: 'bottom top', onUpdate(self) {
+        if (!paused && revealed) speed(1 + Math.min(Math.abs(self.getVelocity()) / 2200, .65));
+      }});
+      const settle = () => { if (!paused) speed(1); };
+      ScrollTrigger.addEventListener('scrollEnd', settle);
+      pause.hidden = false;
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        speed.tween.pause();
+        loop.timeScale(1);
+        if (!revealed) reveal.progress(1);
+        sync();
+        pause.textContent = paused ? 'Resume motion' : 'Pause motion';
+      }, options);
+      track.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        const word = event.target.closest('.surname');
+        if (!word) return;
+        const box = word.getBoundingClientRect();
+        word.style.setProperty('--fill', Math.max(0, Math.min(100, 100 * (event.clientX - box.left) / box.width)) + '%');
+      }, options);
+      track.addEventListener('pointerout', event => {
+        const word = event.target.closest('.surname');
+        if (word && !word.contains(event.relatedTarget)) word.style.removeProperty('--fill');
+      }, options);
+      return () => {
+        controller.abort();
+        observer.disconnect();
+        ScrollTrigger.removeEventListener('scrollEnd', settle);
+        if (!revealed) split.revert();
+        pause.hidden = true;
+        pause.textContent = 'Pause motion';
+        track.querySelectorAll('.surname').forEach(word => word.style.removeProperty('--fill'));
+      };
     });
   });
 }
@@ -129,3 +180,30 @@ addEventListener('pagehide', event => {
   media.revert();
   roots.forEach(root => root.unmount());
 });
+
+const techTabs = Array.from(document.querySelectorAll('.tech-tabs [role=tab]'));
+function selectTechnology(tab) {
+  for (const item of techTabs) {
+    const active = item === tab;
+    item.setAttribute('aria-selected', String(active));
+    item.tabIndex = active ? 0 : -1;
+    const panel = document.getElementById(item.getAttribute('aria-controls'));
+    panel.hidden = !active;
+    if (active && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.fromTo(panel, {opacity: .65, y: 4}, {opacity: 1, y: 0, duration: .22, overwrite: true, clearProps: 'transform,opacity'});
+    }
+  }
+}
+techTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTechnology(tab));
+  tab.addEventListener('keydown', event => {
+    const targets = {Home: 0, End: techTabs.length - 1, ArrowLeft: (index + techTabs.length - 1) % techTabs.length, ArrowRight: (index + 1) % techTabs.length};
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    const next = techTabs[targets[event.key]];
+    next.focus();
+    selectTechnology(next);
+  });
+});
+
+setupCV();

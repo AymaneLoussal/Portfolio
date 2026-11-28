@@ -39,13 +39,13 @@
     "width": 1440,
     "kind": "stadium",
     "p": 0.25,
-    "color": "rgb(196, 193, 182)"
+    "color": "rgb(196, 192, 181)"
   },
   {
     "width": 1440,
     "kind": "stadium",
     "p": 0.5,
-    "color": "rgb(121, 124, 115)"
+    "color": "rgb(121, 123, 114)"
   },
   {
     "width": 1440,
@@ -75,7 +75,7 @@
     "width": 1440,
     "kind": "reconnect",
     "p": 0.5,
-    "color": "rgb(11, 17, 17)"
+    "color": "rgb(10, 17, 16)"
   },
   {
     "width": 1440,
@@ -105,7 +105,7 @@
     "width": 390,
     "kind": "editorial",
     "p": 0.5,
-    "color": "rgb(121, 119, 116)"
+    "color": "rgb(120, 119, 116)"
   },
   {
     "width": 390,
@@ -129,19 +129,19 @@
     "width": 390,
     "kind": "stadium",
     "p": 0.25,
-    "color": "rgb(196, 193, 182)"
+    "color": "rgb(196, 193, 181)"
   },
   {
     "width": 390,
     "kind": "stadium",
     "p": 0.5,
-    "color": "rgb(121, 123, 114)"
+    "color": "rgb(121, 124, 115)"
   },
   {
     "width": 390,
     "kind": "stadium",
     "p": 0.75,
-    "color": "rgb(46, 55, 48)"
+    "color": "rgb(46, 54, 47)"
   },
   {
     "width": 390,
@@ -165,7 +165,7 @@
     "width": 390,
     "kind": "reconnect",
     "p": 0.5,
-    "color": "rgb(10, 17, 16)"
+    "color": "rgb(11, 17, 17)"
   },
   {
     "width": 390,

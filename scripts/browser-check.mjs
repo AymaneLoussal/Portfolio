@@ -1,4 +1,5 @@
-﻿import {chromium} from '@playwright/test';
+import {selectProject} from './select-project.mjs';
+import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 await mkdir('qa',{recursive:true});
@@ -32,6 +33,7 @@ try{
   await page.evaluate(()=>scrollBy({top:100,behavior:'instant'}));await page.waitForTimeout(100);
   check('Context cursor clears on scroll',await page.locator('.cursor-label').evaluate(el=>!el.classList.contains('active')));
   for(const name of ['ToolShare','FTMBALL','LinkUp']){
+    await selectProject(page,name.toLowerCase());
     const trigger=page.getByRole('button',{name:`View ${name} project details`,exact:true});
     await trigger.click();
     check(`${name} dialog opens`,await page.locator('#project-dialog').evaluate(d=>d.open));
@@ -50,6 +52,10 @@ try{
   await page.keyboard.press('Escape');
   check('Gallery focus restored',await page.locator('.editorial-card').first().evaluate(e=>e===document.activeElement));
   for(const img of await page.locator('main img').all()){
+    const project = await img.evaluate(image => image.closest('.project-slide')?.dataset.project);
+    if (project) await selectProject(page,project);
+    const panel = await img.evaluate(image => image.closest('.tech-panel')?.getAttribute('aria-labelledby'));
+    if (panel) await page.locator(`#${panel}`).click();
     await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
     check(`Image loads uncropped: ${await img.getAttribute('src')}`,await img.evaluate(i=>i.naturalWidth>0&&getComputedStyle(i).objectFit==='contain'));
   }
@@ -110,7 +116,7 @@ try{
   check('Early intro dismissal produces no exception',errors.length===0);
   const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const plain=await noJs.newPage();await plain.goto('http://127.0.0.1:4173');
-  check('Content readable with JavaScript disabled',await plain.locator('#development .project h3').count()===3&&await plain.locator('.three-fallback').isVisible());await noJs.close();
+  check('Content readable with JavaScript disabled',(await plain.locator('#development .project h3').allTextContents()).join(',')==='ToolShare,FTMBALL,LinkUp,FactoryPulse,FactoryFlow'&&await plain.locator('.three-fallback').isVisible());await noJs.close();
   check('Correct GitHub URL',await page.locator('.socials a[href="https://github.com/aymaneloussal"]').count()===1);
   check('Correct Instagram URL',await page.locator('.socials a[href="https://www.instagram.com/eeymee_en/"]').count()===1);
   check('All mail links use supplied address',await page.locator('a[href^="mailto:"]').evaluateAll(links=>links.every(a=>a.href.startsWith('mailto:aymanloussal552@gmail.com'))));

@@ -1,0 +1,333 @@
+diff --git a/scripts/build-page.mjs b/scripts/build-page.mjs
+index da95b3d..facf8b5 100644
+--- a/scripts/build-page.mjs
++++ b/scripts/build-page.mjs
+@@ -9,12 +9,12 @@ const mail=world=>`mailto:${email}?subject=${encodeURIComponent(world+' inquiry
+ const nav='<a href="#home">Home</a><a href="#development">Development</a><a href="#modeling">Modeling</a><a href="#football">Football</a><a href="#contact">Contact</a>';
+ const bridge=(kind,n,title,sub)=>`<div class="world-transition transition-${kind}" data-transition="${kind}" aria-hidden="true"><div class="transition-stage"><div class="transition-lines"></div>${kind==='editorial'?'<img src="assets/modeling-02.jpg" width="341" height="512" alt="" loading="lazy">':''}<span class="mono">${n} / ${sub}</span><p>${title}</p><div class="transition-orbit"></div></div></div>`;
+ const html=`<!doctype html><html lang="en"><head>
+-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="0vMpNLK8LYtWHbHC287K7kt0RtGe6WmiEO1IrfIVFSI"><title>Ayman Loussal | Developer. Model. Footballer.</title><meta name="description" content="Three worlds. One identity. Ayman Loussal — JavaScript developer at YouCode Safi, modeling creative, and Difaa Safi winger / midfielder."><meta name="theme-color" content="#090b10"><meta property="og:title" content="Ayman Loussal — Three worlds. One identity."><meta property="og:description" content="Development. Modeling. Football. Based in Safi, Morocco."><meta property="og:type" content="website"><meta property="og:image" content="assets/modeling-02.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="assets/portfolio-motion.css"><script defer src="assets/three.min.js"></script><script defer src="src/content.js"></script><script defer src="src/sculpture.js"></script><script defer src="src/sound.js"></script><script defer src="assets/portfolio-motion.js"></script><script defer src="src/journey.js"></script><script defer src="src/app.js"></script><noscript><style>#sound-toggle-btn,.menu-toggle,.project-open,#copy-email-btn,.position-controls,.photo-expand,.drag-hint{display:none!important}.desktop-nav{display:flex!important;flex-wrap:wrap;gap:12px}.site-header{height:auto;min-height:82px;position:relative;flex-wrap:wrap;padding-block:16px}</style></noscript></head>
++<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google-site-verification" content="0vMpNLK8LYtWHbHC287K7kt0RtGe6WmiEO1IrfIVFSI"><title>Ayman Loussal | Developer. Model. Footballer.</title><meta name="description" content="Three worlds. One identity. Ayman Loussal — JavaScript developer at YouCode Safi, modeling creative, and Difaa Safi winger / midfielder."><meta name="theme-color" content="#090b10"><meta property="og:title" content="Ayman Loussal — Three worlds. One identity."><meta property="og:description" content="Development. Modeling. Football. Based in Safi, Morocco."><meta property="og:type" content="website"><meta property="og:image" content="assets/modeling-02.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="assets/portfolio-motion.css"><script defer src="assets/three.min.js"></script><script defer src="src/content.js"></script><script defer src="src/sculpture.js"></script><script defer src="src/sound.js"></script><script defer src="assets/portfolio-motion.js"></script><script defer src="src/project-turn.js"></script><script defer src="src/journey.js"></script><script defer src="src/app.js"></script><noscript><style>#sound-toggle-btn,.menu-toggle,.project-open,#copy-email-btn,.position-controls,.photo-expand,.drag-hint{display:none!important}.desktop-nav{display:flex!important;flex-wrap:wrap;gap:12px}.site-header{height:auto;min-height:82px;position:relative;flex-wrap:wrap;padding-block:16px}</style></noscript></head>
+ <body data-world="home"><a class="skip-link" href="#main">Skip to content</a><div class="intro" aria-hidden="true"><span class="intro-name">AYMAN LOUSSAL</span><p class="intro-manifesto">THREE WORLDS. ONE IDENTITY.</p><div class="intro-motifs" aria-hidden="true"><div class="intro-motif motif-dev"><i></i><span>DEVELOPMENT</span></div><div class="intro-motif motif-model"><i></i><span>MODELING</span></div><div class="intro-motif motif-football"><i></i><span>FOOTBALL</span></div></div><button id="skip-intro" tabindex="-1">Skip intro ↗</button></div>
+ <header class="site-header"><a class="brand" href="#home" aria-label="Ayman Loussal home"><span class="brand-mark">a<span>l</span></span><span>AYMAN<br>LOUSSAL</span></a><nav class="desktop-nav" aria-label="Main navigation">${nav}</nav><div class="header-actions"><button id="sound-toggle-btn" aria-pressed="false" aria-label="Enable sound"><span class="sound-icon" aria-hidden="true">▥</span><span id="sound-status-text">Sound off</span></button><button class="menu-toggle" id="mobile-menu-toggle" aria-controls="mobile-menu-drawer" aria-expanded="false">Menu +</button></div><nav id="mobile-menu-drawer" aria-label="Mobile navigation" hidden>${nav}</nav></header>
+ 
+ <nav class="world-nav" aria-label="Three worlds"><a href="#development"><span>01</span><b>DEV</b></a><a href="#modeling"><span>02</span><b>MODEL</b></a><a href="#football"><span>03</span><b>FOOTBALL</b></a></nav><main id="main"><section class="hero" id="home" data-world="home"><div class="hero-grid" aria-hidden="true"></div><div class="wrap"><div class="hero-kicker mono"><span><i></i> SAFI, MOROCCO</span><span data-react-signature>THREE WORLDS. ONE IDENTITY.</span></div><div class="name-stage"><h1 aria-label="Aymane Loussal"><span class="name-track" aria-hidden="true">${Array.from({length:3},()=>`<span class="name-unit"><span class="name-word">AYMANE</span><span class="name-word surname" data-name="LOUSSAL">LOUSSAL</span><i class="name-mark"></i></span>`).join('')}</span></h1><button class="name-pause mono" hidden>Pause motion</button></div><div class="hero-composition"><div class="hero-intent"><span class="mono">THREE WORLDS.<br>ONE IDENTITY.</span><p>Developer.<br><em>Model.</em><br>Footballer.</p><a class="text-link" href="#development">Enter the experience ↓</a><a class="text-link hero-cv" href="#cv" lang="fr">Télécharger CV ↓</a></div><div class="sculpture-frame"><div id="threejs-container" role="img" aria-label="Three interlocking metallic frames representing development, modeling, and football" data-cursor="DRAG"><div class="three-fallback" aria-hidden="true"><span></span><span></span><span></span></div></div><span class="sculpture-caption mono">01 + 02 + 03 / CONNECTED BY DESIGN</span><span class="drag-hint mono">DRAG TO EXPLORE ↔</span></div><figure class="hero-portrait"><img src="assets/modeling-02.jpg" alt="Ayman in a black blazer against a gray studio background" width="341" height="512" fetchpriority="high"><figcaption class="mono">THE PERSON<br>BEHIND THE WORLDS ↗</figcaption></figure></div><div class="hero-gateways">${[['Development','Build with intention'],['Modeling','Make an impression'],['Football','Play with purpose']].map(([n,s],i)=>`<a href="#${n.toLowerCase()}"><span class="mono">WORLD 0${i+1}</span><strong>${n}</strong><span>${s}<i>↗</i></span></a>`).join('')}</div></div></section>
+-<section class="development world" id="development" data-world="development"><div class="wrap"><div class="section-top mono"><span>01 / DEVELOPMENT</span><span>LOGIC MEETS IMAGINATION</span></div><div class="dev-heading"><h2>Ideas into<br><span>working things.</span></h2><div><p>I’m a JavaScript-focused developer studying at YouCode Safi. I build web applications, explore backend systems, and learn by turning real problems into working software.</p><a class="text-link" href="https://github.com/aymaneloussal" target="_blank" rel="noopener noreferrer">Explore GitHub ↗</a></div></div>${toolkit}<div class="projects">${projects.map((p,i)=>`<article class="project" data-project="${p.id}"><div class="project-top mono"><span>SELECTED PROJECT / 0${i+1}</span><span>${p.category}</span></div><div class="project-layout">${p.heading && i>2 ? `<div class="factory-preview" data-product="${p.id}"><img src="${p.screenshots[0].src}" alt="${p.screenshots[0].alt}" width="${p.screenshots[0].width}" height="${p.screenshots[0].height}" loading="lazy"></div>` : `<div class="project-visual visual-${i}" data-tilt><span class="mono visual-label">${p.name.toUpperCase()} / CONCEPT STUDY</span>${i===0?'<div class="tool-geometry"><i></i><i></i><i></i><div class="geometry-label mono">REQUEST<br>RESERVE<br>RETURN</div></div><div class="visual-flow mono"><span>CLIENT</span><i>→</i><span>REST API</span><i>→</i><span>DATABASE</span></div>':i===1?'<div class="field-art"><span></span><i></i><b>FTM<span>BALL</span></b></div>':'<div class="network-art"><i></i><i></i><i></i><i></i><strong>Link<span>Up</span></strong></div>'}<span class="visual-caption mono">ARCHITECTURE-INSPIRED ARTWORK</span></div>`}<div class="project-copy"><span class="mono project-number">0${i+1}</span><h3>${p.name}</h3><p>${p.description}</p><ul class="stack">${p.stack.map(t=>`<li>${t}</li>`).join('')}</ul><p class="project-focus">${p.focus}</p><button class="project-open" data-open-project="${p.id}" data-cursor="EXPLORE" aria-label="View ${p.name} project details">Inside the project <span>↗</span></button>${p.repository?`<a class="repository-link" href="${p.repository}" target="_blank" rel="noopener noreferrer">View repository ↗</a>`:''}</div></div></article>`).join('')}</div><div class="world-outro"><span class="mono">BUILDING MY EXPERIENCE. ALWAYS LEARNING.</span><a href="${mail('Development')}" class="text-link">Let’s build together ↗</a></div></div></section>
++<section class="development world" id="development" data-world="development"><div class="wrap"><div class="section-top mono"><span>01 / DEVELOPMENT</span><span>LOGIC MEETS IMAGINATION</span></div><div class="dev-heading"><h2>Ideas into<br><span>working things.</span></h2><div><p>I’m a JavaScript-focused developer studying at YouCode Safi. I build web applications, explore backend systems, and learn by turning real problems into working software.</p><a class="text-link" href="https://github.com/aymaneloussal" target="_blank" rel="noopener noreferrer">Explore GitHub ↗</a></div></div>${toolkit}<div id="projects-scroll"><div id="projects-stage"><div class="projects">${projects.map((p,i)=>`<article class="project project-slide" data-project="${p.id}"><div class="project-top mono"><span>SELECTED PROJECT / 0${i+1}</span><span>${p.category}</span></div><div class="project-layout">${p.heading && i>2 ? `<div class="factory-preview" data-product="${p.id}"><img src="${p.screenshots[0].src}" alt="${p.screenshots[0].alt}" width="${p.screenshots[0].width}" height="${p.screenshots[0].height}" loading="lazy"></div>` : `<div class="project-visual visual-${i}" data-tilt><span class="mono visual-label">${p.name.toUpperCase()} / CONCEPT STUDY</span>${i===0?'<div class="tool-geometry"><i></i><i></i><i></i><div class="geometry-label mono">REQUEST<br>RESERVE<br>RETURN</div></div><div class="visual-flow mono"><span>CLIENT</span><i>→</i><span>REST API</span><i>→</i><span>DATABASE</span></div>':i===1?'<div class="field-art"><span></span><i></i><b>FTM<span>BALL</span></b></div>':'<div class="network-art"><i></i><i></i><i></i><i></i><strong>Link<span>Up</span></strong></div>'}<span class="visual-caption mono">ARCHITECTURE-INSPIRED ARTWORK</span></div>`}<div class="project-copy"><span class="mono project-number">0${i+1}</span><h3>${p.name}</h3><p>${p.description}</p><ul class="stack">${p.stack.map(t=>`<li>${t}</li>`).join('')}</ul><p class="project-focus">${p.focus}</p><button class="project-open" data-open-project="${p.id}" data-cursor="EXPLORE" aria-label="View ${p.name} project details">Inside the project <span>↗</span></button>${p.repository?`<a class="repository-link" href="${p.repository}" target="_blank" rel="noopener noreferrer">View repository ↗</a>`:''}</div></div></article>`).join('')}</div><nav class="project-pagination mono" aria-label="Selected projects" hidden><span class="project-count"></span><div class="project-segments">${projects.map(p=>`<button type="button" aria-label="Show ${p.name}" data-show-project="${p.id}"></button>`).join('')}</div></nav></div></div><div class="world-outro"><span class="mono">BUILDING MY EXPERIENCE. ALWAYS LEARNING.</span><a href="${mail('Development')}" class="text-link">Let’s build together ↗</a></div></div></section>
+ ${bridge('editorial','01 → 02','A different<br><em>kind of presence.</em>','FROM STRUCTURE TO EXPRESSION')}
+ <section class="modeling world" id="modeling" data-world="modeling"><div class="wrap"><div class="section-top mono"><span>02 / MODELING</span><span>THE EDITORIAL WORLD</span></div><div class="editorial-heading"><span class="eyebrow">Confidence in the quiet.</span><h2>In a different<br><em>light.</em></h2><div><p>Modeling is another way I create.<br>A gesture. A silhouette. A story<br>that needs no explanation.</p><a class="text-link" href="https://www.instagram.com/eeymee_en/" target="_blank" rel="noopener noreferrer">View Instagram ↗</a></div></div><div class="gallery">${gallery.map((g,i)=>`<figure class="gallery-item gallery-${i}"><a href="${g.src}" class="editorial-card" data-gallery="${i}" data-cursor="VIEW" aria-label="Open photograph: ${g.title}"><img src="${g.src}" alt="${g.alt}" width="${g.width}" height="${g.height}" loading="lazy" decoding="async"><span class="photo-expand" aria-hidden="true">↗</span></a><figcaption><span class="mono">0${i+1} /</span><div><h3>${g.title}</h3><p>${g.subtitle}</p></div></figcaption></figure>`).join('')}<div class="gallery-statement"><span class="mono">AYMAN LOUSSAL / SELECTED PORTRAITS</span><p>Presence is<br><em>personal.</em></p></div></div><div class="modeling-booking"><p>Let’s make<br><em>something worth seeing.</em></p><div><span class="mono">PHOTOGRAPHY · BRANDS · CREATIVE COLLABORATIONS</span><a href="${mail('Modeling collaboration')}" class="button magnetic">Contact for collaboration ↗</a><a href="https://www.instagram.com/eeymee_en/" target="_blank" rel="noopener noreferrer" class="text-link">@eeymee_en ↗</a></div></div></div></section>
+ ${bridge('stadium','02 → 03','From the frame.<br><em>Into the game.</em>','PRESENCE BECOMES PURPOSE')}
+diff --git a/src/project-turn.js b/src/project-turn.js
+new file mode 100644
+index 0000000..b675194
+--- /dev/null
++++ b/src/project-turn.js
+@@ -0,0 +1,96 @@
++(() => {
++  const ENABLE_PROJECT_TURN = true;
++  if (!ENABLE_PROJECT_TURN) return;
++
++  const section = document.querySelector('#projects-scroll');
++  const slides = [...section.querySelectorAll('.project-slide')];
++  const pagination = section.querySelector('.project-pagination');
++  const segments = [...pagination.querySelectorAll('button')];
++  const counter = pagination.querySelector('.project-count');
++  const dialog = document.querySelector('#project-dialog');
++  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
++  const clamp = value => Math.max(0, Math.min(1, value));
++  const pad = number => String(number).padStart(2, '0');
++  const last = slides.length - 1;
++  let enabled = false;
++  let frame = 0;
++  let active = -1;
++  let previous = -1;
++
++  function draw() {
++    frame = 0;
++    if (!enabled || dialog.open) return;
++    const rect = section.getBoundingClientRect();
++    const progress = clamp(-rect.top / (rect.height - innerHeight));
++    if (progress === previous) return;
++    previous = progress;
++    const position = progress * last;
++    const current = Math.round(position);
++    slides.forEach((slide, i) => {
++      const t = position - i;
++      const leaving = clamp(t);
++      const approach = clamp(1 + t);
++      slide.style.visibility = t >= 1 || t < -1 ? 'hidden' : 'visible';
++      slide.style.transform = t > 0
++        ? `rotateY(${-105 * leaving}deg)`
++        : `scale(${0.92 + 0.08 * approach})`;
++      slide.style.filter = `brightness(${t > 0 ? 1 - .5 * leaving : .55 + .45 * approach})`;
++    });
++    if (current !== active) {
++      const moveFocus = active >= 0 && slides[active].contains(document.activeElement);
++      slides.forEach((slide, i) => { slide.inert = i !== current; });
++      segments.forEach((button, i) => {
++        if (i === current) button.setAttribute('aria-current', 'step');
++        else button.removeAttribute('aria-current');
++      });
++      counter.textContent = pad(current + 1) + ' / ' + pad(slides.length);
++      if (moveFocus) segments[current].focus({preventScroll:true});
++      active = current;
++    }
++    pagination.style.setProperty('--project-progress', progress);
++  }
++  function schedule() {
++    if (enabled && !frame && !dialog.open) frame = requestAnimationFrame(draw);
++  }
++  function configure() {
++    section.style.setProperty('--project-count', slides.length);
++    section.style.setProperty('--project-viewport', innerHeight + 'px');
++    enabled = !reduced.matches && last > 0;
++    section.classList.toggle('turn-enabled', enabled);
++    if (enabled) {
++      // Keep every action reachable at high zoom or on a short landscape screen.
++      enabled = slides.every(slide => {
++        const style = getComputedStyle(slide);
++        const available = slide.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
++        return [...slide.children].reduce((sum, child) => sum + child.offsetHeight, 0) <= available + 1;
++      });
++    }
++    section.classList.toggle('turn-enabled', enabled);
++    pagination.hidden = !enabled;
++    active = previous = -1;
++    slides.forEach((slide, i) => {
++      slide.inert = false;
++      slide.style.removeProperty('transform');
++      slide.style.removeProperty('filter');
++      slide.style.removeProperty('visibility');
++      slide.style.zIndex = enabled ? String(slides.length - i) : '';
++    });
++    draw();
++  }
++
++  function goTo(index) {
++    if (!enabled || dialog.open) return;
++    const rect = section.getBoundingClientRect();
++    window.scrollTo({top:scrollY + rect.top + index / last * (rect.height - innerHeight), behavior:'smooth'});
++  }
++  segments.forEach((button, i) => button.addEventListener('click', () => goTo(i)));
++
++  window.addEventListener('scroll', schedule, {passive:true});
++  window.addEventListener('resize', configure);
++  window.addEventListener('pageshow', configure);
++  reduced.addEventListener('change', configure);
++  dialog.addEventListener('close', schedule);
++  document.fonts.ready.then(configure);
++  section.querySelectorAll('img').forEach(image => image.addEventListener('load', configure, {once:true}));
++  configure();
++})();
+diff --git a/src/styles.css b/src/styles.css
+index 2990455..ccdbd7a 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -262,3 +262,34 @@ body[data-nav-light="false"] .world-nav{color:#eef1f7}
+ .cv-image-view img {display:block;width:100%;max-width:none;height:auto;object-fit:contain}
+ .cv-image-view.enlarged img {width:max(100%,1191px)}
+ .cv-toolbar [aria-pressed=true] {text-decoration:underline;text-underline-offset:4px}
++
++/* The original project grid is the baseline, including without JavaScript. */
++#projects-scroll.turn-enabled {height:calc(var(--project-viewport) * var(--project-count))}
++.turn-enabled #projects-stage {position:sticky;top:0;height:var(--project-viewport);overflow:hidden;perspective:1400px}
++.turn-enabled .project-slide {
++  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
++  padding:76px 2px 54px;background:var(--bg);transform-origin:0% 50%;
++  backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;
++}
++.turn-enabled .project-slide > * {flex-shrink:0}
++.turn-enabled .project-slide[inert] {pointer-events:none}
++.project-pagination:not([hidden]) {position:absolute;z-index:10;bottom:12px;left:2px;right:2px;display:flex;align-items:center;gap:18px;font-size:11px;color:var(--muted)}
++.project-segments {position:relative;display:flex;flex:1}
++.project-segments::before,.project-segments::after {content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:var(--line);pointer-events:none}
++.project-segments::after {background:var(--accent);transform:scaleX(var(--project-progress,0));transform-origin:left}
++.project-segments button {position:relative;flex:1;height:32px;cursor:pointer}
++.project-segments button::before {content:"";position:absolute;left:50%;top:calc(50% - 3px);width:1px;height:7px;background:var(--muted)}
++.project-segments button[aria-current]::before {background:var(--accent);height:11px;top:calc(50% - 5px)}
++.project-segments button:focus-visible {outline:1px solid var(--accent);outline-offset:-2px}
++@media(max-width:760px) {
++  .turn-enabled .project-slide {padding:64px 1px 48px}
++  .turn-enabled .project-top {padding:8px 0}
++  .turn-enabled .project-layout {grid-template-columns:minmax(0,1fr);gap:10px}
++  .turn-enabled :is(.project-visual,.factory-preview) {height:min(34vh,285px);min-height:0}
++  .turn-enabled .factory-preview img {width:100%;height:100%;min-height:0}
++  .turn-enabled .project-copy h3 {margin:3px 0;font-size:clamp(32px,9vw,40px)}
++  .turn-enabled .project-copy .stack {margin:8px 0;gap:5px}
++  .turn-enabled .project-focus {margin-top:7px;padding-top:7px}
++  .turn-enabled .project-open {padding:4px 0}
++  .project-pagination:not([hidden]) {bottom:4px}
++}
+diff --git a/src/motion.jsx b/src/motion.jsx
+index 293cbde..3970ae4 100644
+--- a/src/motion.jsx
++++ b/src/motion.jsx
+@@ -55,7 +55,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
+     duration: 1.05,
+     smoothWheel: true,
+     syncTouch: false,
+-    prevent: node => node.closest('dialog, #mobile-menu-drawer')
++    prevent: node => node.closest('dialog, #mobile-menu-drawer, #projects-scroll.turn-enabled')
+   });
+   document.documentElement.classList.add('motion-ready');
+   lenis.on('scroll', ScrollTrigger.update);
+@@ -66,7 +66,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
+     gsap.from(heading, {y: 38, opacity: 0.3, duration: 1.1, ease: 'power3.out',
+       scrollTrigger: {trigger: heading, start: 'top 92%', once: true}});
+   });
+-  gsap.utils.toArray('.project-copy, .gallery-item, .athlete-profile, .contact-path').forEach((element) => {
++  gsap.utils.toArray('.gallery-item, .athlete-profile, .contact-path').forEach((element) => {
+     gsap.from(element, {y: 32, opacity: 0.25, duration: 0.85, ease: 'power2.out',
+       scrollTrigger: {trigger: element, start: 'top 96%', once: true}});
+   });
+diff --git a/scripts/select-project.mjs b/scripts/select-project.mjs
+new file mode 100644
+index 0000000..ab5d7a7
+--- /dev/null
++++ b/scripts/select-project.mjs
+@@ -0,0 +1,15 @@
++﻿export async function selectProject(page, id) {
++  const section = page.locator('#projects-scroll');
++  const target = section.locator(`[data-project="${id}"]`);
++  if (await section.evaluate(el => el.classList.contains('turn-enabled'))) {
++    await section.locator(`[data-show-project="${id}"]`).click();
++    await page.waitForFunction(key => {
++      const section = document.querySelector('#projects-scroll');
++      const slides = [...section.querySelectorAll('.project-slide')];
++      const index = slides.findIndex(slide => slide.dataset.project === key);
++      const rect = section.getBoundingClientRect();
++      return Math.abs(rect.top + index * (rect.height - innerHeight) / (slides.length - 1)) < 2;
++    }, id);
++  }
++  return target;
++}
+diff --git a/scripts/project-turn-check.mjs b/scripts/project-turn-check.mjs
+new file mode 100644
+index 0000000..1cde5e6
+--- /dev/null
++++ b/scripts/project-turn-check.mjs
+@@ -0,0 +1,52 @@
++﻿import assert from 'node:assert/strict';
++import {mkdir} from 'node:fs/promises';
++import {chromium, firefox, webkit} from '@playwright/test';
++import {selectProject} from './select-project.mjs';
++
++const engine = process.argv[2] || 'chromium';
++const browser = await ({chromium, firefox, webkit})[engine].launch(engine === 'chromium' ? {channel:'chrome'} : {});
++const ids = ['toolshare','ftmball','linkup','factorypulse','factoryflow'];
++await mkdir('qa/project-turn',{recursive:true});
++try {
++  for (const [width,height] of [[1440,900],[390,844]]) {
++    const page = await browser.newPage({viewport:{width,height},hasTouch:width < 760});
++    const errors = [];
++    page.on('pageerror', e => errors.push(e.message));
++    page.on('console', m => {if (m.type() === 'error') errors.push(m.text());});
++    await page.goto('http://127.0.0.1:4173/#development',{waitUntil:'domcontentloaded'});
++    await page.evaluate(() => document.fonts.ready);
++    const section = page.locator('#projects-scroll');
++    const stage = page.locator('#projects-stage');
++    const scrollBy = y => page.evaluate(top => window.scrollBy({top,behavior:'instant'}), y);
++    assert.equal(await section.evaluate(el=>el.offsetHeight), height * 5);
++    for (const [i,id] of ids.entries()) {
++      await selectProject(page,id);
++      assert.equal(await section.locator('.project-count').textContent(), '0'+(i+1)+' / 05');
++      assert.equal(await section.locator('.project-slide:not([inert])').count(),1);
++      assert.equal(await section.locator('.project-slide:not([inert])').getAttribute('data-project'),id);
++      assert(Math.abs((await stage.boundingBox()).y)<2);
++      if (i===1) {
++        await section.locator('[data-open-project=ftmball]').click();
++        await page.locator('#project-dialog[open]').waitFor();
++        await page.keyboard.press('Escape');
++        await page.locator('#project-dialog[open]').waitFor({state:'hidden'});
++      }
++      if (i===2 && engine==='chromium') {
++        await page.mouse.move(1,1);
++        await page.screenshot({path:`qa/project-turn/${width}-settled.png`});
++        await scrollBy(height*.4);
++        await page.waitForFunction(()=>document.querySelector('[data-project=linkup]').style.transform.startsWith('rotateY(-4'));
++        await page.screenshot({path:`qa/project-turn/${width}-turn.png`});
++      }
++    }
++    await scrollBy(height);
++    await page.waitForFunction(()=>document.querySelector('#projects-stage').getBoundingClientRect().bottom<2);
++    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
++    await page.emulateMedia({reducedMotion:'reduce'});
++    await page.waitForFunction(()=>!document.querySelector('#projects-scroll').classList.contains('turn-enabled'));
++    assert.equal(await section.locator('[inert]').count(),0);
++    assert.deepEqual(errors,[]);
++    await page.close();
++    console.log(engine,width,'passed');
++  }
++} finally { await browser.close(); }
+diff --git a/scripts/browser-check.mjs b/scripts/browser-check.mjs
+index 53ef03f..4363ce8 100644
+--- a/scripts/browser-check.mjs
++++ b/scripts/browser-check.mjs
+@@ -1,3 +1,4 @@
++import {selectProject} from './select-project.mjs';
+ import {chromium} from '@playwright/test';
+ import assert from 'node:assert/strict';
+ import {mkdir,writeFile} from 'node:fs/promises';
+@@ -32,6 +33,7 @@ try{
+   await page.evaluate(()=>scrollBy({top:100,behavior:'instant'}));await page.waitForTimeout(100);
+   check('Context cursor clears on scroll',await page.locator('.cursor-label').evaluate(el=>!el.classList.contains('active')));
+   for(const name of ['ToolShare','FTMBALL','LinkUp']){
++    await selectProject(page,name.toLowerCase());
+     const trigger=page.getByRole('button',{name:`View ${name} project details`,exact:true});
+     await trigger.click();
+     check(`${name} dialog opens`,await page.locator('#project-dialog').evaluate(d=>d.open));
+@@ -50,6 +52,8 @@ try{
+   await page.keyboard.press('Escape');
+   check('Gallery focus restored',await page.locator('.editorial-card').first().evaluate(e=>e===document.activeElement));
+   for(const img of await page.locator('main img').all()){
++    const project = await img.evaluate(image => image.closest('.project-slide')?.dataset.project);
++    if (project) await selectProject(page,project);
+     const panel = await img.evaluate(image => image.closest('.tech-panel')?.getAttribute('aria-labelledby'));
+     if (panel) await page.locator(`#${panel}`).click();
+     await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());
+diff --git a/qa/factory-check.mjs b/qa/factory-check.mjs
+index 622e856..c792c39 100644
+--- a/qa/factory-check.mjs
++++ b/qa/factory-check.mjs
+@@ -1,9 +1,10 @@
++import {selectProject} from '../scripts/select-project.mjs';
+ import {chromium} from '@playwright/test';
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ for(const id of ["factorypulse","factoryflow","ftmball"]) for(const width of [1440,1024,768,390,320]){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===320?'reduce':'no-preference'});const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+- await page.goto('http://127.0.0.1:4173/#development');await page.locator('[data-open-project='+id+']').click();
++ await page.goto('http://127.0.0.1:4173/#development');await selectProject(page,id);await page.locator('[data-open-project='+id+']').click();
+  const showcase=page.locator('.project-showcase');await showcase.scrollIntoViewIfNeeded();await page.waitForTimeout(900);
+  if(id!=="ftmball" && [390,1440].includes(width)) await showcase.screenshot({path:`qa/${id}-after-${width}.png`});
+  console.log(JSON.stringify({id,width,errors,overflow:await page.locator('#project-dialog').evaluate(e=>e.scrollWidth>e.clientWidth),screens:await page.locator('.ftmball-screen').count(),motion:await page.locator('.ftmball-screen').first().evaluate(e=>getComputedStyle(e).animationName)}));
+diff --git a/qa/ftmball-check.mjs b/qa/ftmball-check.mjs
+index 7137913..863068d 100644
+--- a/qa/ftmball-check.mjs
++++ b/qa/ftmball-check.mjs
+@@ -1,9 +1,10 @@
+-﻿import {chromium} from '@playwright/test';
++import {selectProject} from '../scripts/select-project.mjs';
++import {chromium} from '@playwright/test';
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ for(const width of [1440,1024,768,390,320]){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===320?'reduce':'no-preference'});const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+- await page.goto('http://127.0.0.1:4173');await page.locator('#skip-intro').click().catch(()=>{});await page.locator('[data-open-project=ftmball]').click();
++ await page.goto('http://127.0.0.1:4173');await page.locator('#skip-intro').click().catch(()=>{});await selectProject(page,'ftmball');await page.locator('[data-open-project=ftmball]').click();
+  const showcase=page.locator('.project-showcase');await showcase.scrollIntoViewIfNeeded();await page.waitForTimeout(900);
+  await showcase.screenshot({path:`qa/ftmball-after-${width}.png`});
+  console.log(JSON.stringify({width,errors,overflow:await page.locator('#project-dialog').evaluate(e=>e.scrollWidth>e.clientWidth),screens:await page.locator('.ftmball-screen').count(),motion:await page.locator('.ftmball-screen').first().evaluate(e=>getComputedStyle(e).animationName)}));
+diff --git a/package.json b/package.json
+index 581d8d9..745efb2 100644
+--- a/package.json
++++ b/package.json
+@@ -3,7 +3,7 @@
+   "private": true,
+   "version": "5.0.0",
+   "scripts": {
+-    "test": "node scripts/browser-check.mjs",
++    "test": "node scripts/browser-check.mjs && node scripts/project-turn-check.mjs",
+     "start": "node scripts/serve.mjs",
+     "build": "node scripts/build-motion.mjs && node scripts/build-page.mjs",
+     "check": "node --check src/app.js && node --check src/sculpture.js && node --check src/content.js && node scripts/check.mjs"
