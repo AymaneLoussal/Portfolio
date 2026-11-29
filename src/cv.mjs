@@ -11,7 +11,7 @@ export function setupCV() {
   const fine = matchMedia('(pointer:fine) and (hover:hover)');
   const controller = new AbortController();
   const options = {signal:controller.signal};
-  let language = 'fr';
+  let language = 'en';
   let opener, previous, transition;
   function finish() {
     transition?.kill();
@@ -55,7 +55,8 @@ export function setupCV() {
         .fromTo(image,{opacity:.1,y:8,rotation:2},{opacity:1,y:0,rotation:0,duration:.34},0);
     }
   }
-  buttons.forEach(btn => btn.addEventListener('click',()=>select(btn.dataset.lang),options));
+  buttons.forEach(btn => btn.addEventListener('click',()=>window.portfolioLanguage.set(btn.dataset.lang),options));
+  document.addEventListener('portfolio:language', e => select(e.detail), options);
   const card = section.querySelector('.card');
   const front = section.querySelector('.front');
   const back = section.querySelector('.back');

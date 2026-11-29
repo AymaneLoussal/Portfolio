@@ -294,3 +294,6 @@ body[data-nav-light="false"] .world-nav{color:#eef1f7}
   .turn-enabled .project-open {padding:4px 0}
   .project-pagination:not([hidden]) {bottom:4px}
 }
+
+.site-languages{display:flex;align-items:center;gap:3px;font-size:10px}.site-languages button{font:inherit;padding:10px 2px;color:var(--muted)}.site-languages [aria-pressed="true"]{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:430px){.header-actions{gap:8px}.site-languages{gap:0}}
