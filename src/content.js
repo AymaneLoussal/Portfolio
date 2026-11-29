@@ -1,21 +1,24 @@
-// Project cards and dialogs share these records. TODO: supply empty URLs, missing screenshots and case-study lines.
+// Project cards and dialogs share these records. Empty URLs are intentionally omitted.
 window.portfolioContent = {
   "projects": [
     {
       "id": "toolshare",
       "name": "ToolShare",
-      "category": "Backend engineering",
-      "description": "Industrial equipment reservation and management REST API.",
+      "category": "Full-stack engineering",
+      "description": "Industrial equipment management REST API and React frontend.",
       "stack": [
         "Node.js",
         "Express.js",
         "MongoDB",
-        "Docker"
+        "Docker",
+        "React",
+        "Axios",
+        "Vite"
       ],
-      "overview": "A project focused on organizing industrial equipment and reservations through a REST API.",
+      "overview": "A project organizing equipment availability through a REST API and React frontend.",
       "context": "Equipment availability and reservations need a clear, shared interface.",
-      "architecture": "Node.js and Express.js provide the API layer, with MongoDB for storage and Docker for packaging.",
-      "focus": "Equipment reservation · API design · Data modeling",
+      "architecture": "The React client consumes the Express API; MongoDB stores data and Docker packages the backend.",
+      "focus": "Equipment catalogue · Authentication · API integration",
       "diagram": [
         "Client",
         "Express API",
@@ -26,9 +29,9 @@ window.portfolioContent = {
       "liveDemo": "",
       "screenshotTodo": "assets/toolshare/overview.png",
       "caseStudy": {
-        "problem": "TODO",
-        "built": "TODO",
-        "learned": "TODO"
+        "problem": "Centralizing equipment availability and reservations.",
+        "built": "REST API and React equipment interface.",
+        "learned": "JWT, role-based access and API integration."
       }
     },
     {
@@ -79,9 +82,9 @@ window.portfolioContent = {
       "repository": "",
       "liveDemo": "",
       "caseStudy": {
-        "problem": "TODO",
-        "built": "TODO",
-        "learned": "TODO"
+        "problem": "Simplifying football team organization.",
+        "built": "Teams, invitations, scheduling and chat.",
+        "learned": "Laravel policies, relationships and testing."
       }
     },
     {
@@ -108,9 +111,9 @@ window.portfolioContent = {
       "liveDemo": "",
       "screenshotTodo": "assets/linkup/overview.png",
       "caseStudy": {
-        "problem": "TODO",
-        "built": "TODO",
-        "learned": "TODO"
+        "problem": "Connecting people through shared content.",
+        "built": "Posts, profiles and social interactions.",
+        "learned": "Laravel MVC, Eloquent and authorization."
       }
     },
     {
@@ -160,9 +163,9 @@ window.portfolioContent = {
       "repository": "",
       "liveDemo": "",
       "caseStudy": {
-        "problem": "TODO",
-        "built": "TODO",
-        "learned": "TODO"
+        "problem": "Monitoring industrial machine availability.",
+        "built": "React dashboard, filters and status updates.",
+        "learned": "Shared state, components and React testing."
       }
     },
     {
@@ -204,9 +207,9 @@ window.portfolioContent = {
       "repository": "",
       "liveDemo": "",
       "caseStudy": {
-        "problem": "TODO",
-        "built": "TODO",
-        "learned": "TODO"
+        "problem": "Managing inventory and manufacturing orders.",
+        "built": "React interfaces connected to a REST API.",
+        "learned": "API integration and role-based interfaces."
       }
     }
   ],
