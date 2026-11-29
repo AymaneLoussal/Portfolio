@@ -1,4 +1,4 @@
-﻿# Ayman Loussal — Portfolio V5
+﻿# Aymane Loussal — Portfolio V5
 
 A local, static portfolio built around three identities: **Development / Modeling / Football**. No deployment was performed.
 

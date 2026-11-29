@@ -97,10 +97,10 @@ window.portfolioContent = {
 }
   ],
   gallery: [
-    {src:'assets/modeling-01.jpg', title:'Fire & contemplation', subtitle:'Light, shadow, presence', alt:'Ayman holding an open book lit by flames in an amber-toned portrait', width:403, height:512},
-    {src:'assets/modeling-02.jpg', title:'Quiet confidence', subtitle:'A study in monochrome', alt:'Ayman wearing a black blazer against a gray studio background', width:341, height:512},
-    {src:'assets/modeling-03.jpg', title:'The midnight reading', subtitle:'Smoke & solitude', alt:'Ayman reading beside an old television in warm amber light', width:512, height:336},
-    {src:'assets/modeling-04.jpg', title:'Off the air', subtitle:'The portrait archive', alt:'Ayman leaning beside a vintage television in a softly lit room', width:512, height:315},
-    {src:'assets/modeling-beach.jpeg', title:'Another character', subtitle:'Movement & expression', alt:'Ayman in black clothing suspended mid-jump above the beach with waves and a cloudy sky behind him', width:768, height:1152}
+    {src:'assets/modeling-01.jpg', title:'Fire & contemplation', subtitle:'Light, shadow, presence', alt:'Aymane holding an open book lit by flames in an amber-toned portrait', width:403, height:512},
+    {src:'assets/modeling-02.jpg', title:'Quiet confidence', subtitle:'A study in monochrome', alt:'Aymane wearing a black blazer against a gray studio background', width:341, height:512},
+    {src:'assets/modeling-03.jpg', title:'The midnight reading', subtitle:'Smoke & solitude', alt:'Aymane reading beside an old television in warm amber light', width:512, height:336},
+    {src:'assets/modeling-04.jpg', title:'Off the air', subtitle:'The portrait archive', alt:'Aymane leaning beside a vintage television in a softly lit room', width:512, height:315},
+    {src:'assets/modeling-beach.jpeg', title:'Another character', subtitle:'Movement & expression', alt:'Aymane in black clothing suspended mid-jump above the beach with waves and a cloudy sky behind him', width:768, height:1152}
   ]
 };
