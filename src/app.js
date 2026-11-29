@@ -5,6 +5,7 @@
   const {projects,gallery}=window.portfolioContent;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
+  $('[data-availability]').hidden = !window.portfolioConfig.AVAILABLE;
   $('#year').textContent=new Date().getFullYear();
   function sound(type){window.portfolioSound?.play(type);}
 

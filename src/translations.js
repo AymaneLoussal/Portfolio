@@ -305,5 +305,10 @@ window.portfolioTranslations = {
   "What I built": "Ma réalisation",
   "What I learned": "Mon apprentissage",
   "TODO": "À compléter",
-  "Live demo ↗": "Démo en ligne ↗"
+  "Live demo ↗": "Démo en ligne ↗",
+  "Open to junior full-stack roles and internships": "Disponible pour un poste junior ou un stage en développement full-stack",
+  "Experience": "Expérience",
+  "June–August 2026": "Juin–août 2026",
+  "Full-stack web development program": "Formation en développement web full-stack",
+  "Full-stack intern, EPS Education": "Stagiaire full-stack, EPS Education"
 };

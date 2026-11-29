@@ -1,0 +1,1 @@
+window.portfolioConfig = { AVAILABLE: true };
