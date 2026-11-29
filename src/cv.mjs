@@ -78,8 +78,6 @@ export function setupCV() {
     front.style.setProperty('--foil','1');
   },options);
   scene.addEventListener('pointerleave',()=>front.style.removeProperty('--foil'),options);
-  const preload = new Image();
-  preload.src = 'assets/cv/cv-en.webp';
   function follow(area,target,amount,tilt) {
     area.addEventListener('pointermove', e => {
       if (reduced.matches || !fine.matches || e.pointerType === 'touch') return;
@@ -106,6 +104,7 @@ export function setupCV() {
       e.preventDefault();
       opener = link;
       const page = new Image();
+      page.width = 1191; page.height = 1684; page.loading = 'lazy'; page.decoding = 'async';
       page.src = link.href;
       page.alt = language === 'fr' ? 'Curriculum vitae — Aymane Loussal, français' : 'Curriculum vitae — Aymane Loussal, English';
       page.lang = language;

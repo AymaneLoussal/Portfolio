@@ -81,7 +81,8 @@
     hero = document.querySelector('.hero-portrait img');
     if (!hero || !hero.complete || !hero.naturalWidth) return false;
     const style = getComputedStyle(hero);
-    portrait = hero.cloneNode(false);
+    portrait = new Image();
+    portrait.src = hero.currentSrc || hero.src;
     portrait.alt = '';
     portrait.className = 'intro-portrait';
     portrait.style.border = style.border;
@@ -104,7 +105,7 @@
     const style = getComputedStyle(hero);
     const width = parseFloat(style.width), height = parseFloat(style.height);
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(hero.parentElement).transform);
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(hero.closest('.hero-portrait')).transform);
     const angle = Math.atan2(matrix.b, matrix.a);
     portrait.style.width = width + 'px';
     portrait.style.height = height + 'px';

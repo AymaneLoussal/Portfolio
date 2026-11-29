@@ -15,7 +15,7 @@ try {
     page.on('console', m => {if (m.type() === 'error') errors.push(m.text());});
     let releaseAssets;
     const assetsReady = new Promise(resolve => { releaseAssets = resolve; });
-    await page.route(/\.ttf$|\/factory(?:pulse|flow)\/.+\.png$/, async route => {
+    await page.route(/\.ttf$|\/(?:factorypulse|factoryflow)[/-].+\.(?:png|webp)$/, async route => {
       await assetsReady;
       await route.continue();
     });

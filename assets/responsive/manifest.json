@@ -1,0 +1,236 @@
+{
+  "assets/modeling-01.jpg": {
+    "width": 403,
+    "height": 512,
+    "variants": [
+      {
+        "width": 403,
+        "src": "assets/responsive/modeling-01-403.webp"
+      }
+    ]
+  },
+  "assets/modeling-02.jpg": {
+    "width": 341,
+    "height": 512,
+    "variants": [
+      {
+        "width": 341,
+        "src": "assets/responsive/modeling-02-341.webp"
+      }
+    ]
+  },
+  "assets/modeling-03.jpg": {
+    "width": 512,
+    "height": 336,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/modeling-03-480.webp"
+      },
+      {
+        "width": 512,
+        "src": "assets/responsive/modeling-03-512.webp"
+      }
+    ]
+  },
+  "assets/modeling-04.jpg": {
+    "width": 512,
+    "height": 315,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/modeling-04-480.webp"
+      },
+      {
+        "width": 512,
+        "src": "assets/responsive/modeling-04-512.webp"
+      }
+    ]
+  },
+  "assets/modeling-beach.jpeg": {
+    "width": 768,
+    "height": 1152,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/modeling-beach-480.webp"
+      },
+      {
+        "width": 768,
+        "src": "assets/responsive/modeling-beach-768.webp"
+      }
+    ]
+  },
+  "assets/football.jpg": {
+    "width": 408,
+    "height": 512,
+    "variants": [
+      {
+        "width": 408,
+        "src": "assets/responsive/football-408.webp"
+      }
+    ]
+  },
+  "assets/NPQY0942.JPG": {
+    "width": 3024,
+    "height": 4032,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/npqy0942-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/npqy0942-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/npqy0942-1200.webp"
+      }
+    ]
+  },
+  "assets/ftmball/chat.png": {
+    "width": 1515,
+    "height": 768,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/ftmball-chat-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/ftmball-chat-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/ftmball-chat-1200.webp"
+      }
+    ]
+  },
+  "assets/ftmball/edit-profile.png": {
+    "width": 1524,
+    "height": 768,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/ftmball-edit-profile-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/ftmball-edit-profile-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/ftmball-edit-profile-1200.webp"
+      }
+    ]
+  },
+  "assets/ftmball/matches-empty.png": {
+    "width": 1515,
+    "height": 768,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/ftmball-matches-empty-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/ftmball-matches-empty-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/ftmball-matches-empty-1200.webp"
+      }
+    ]
+  },
+  "assets/factorypulse/dashboard.png": {
+    "width": 1400,
+    "height": 900,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/factorypulse-dashboard-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/factorypulse-dashboard-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/factorypulse-dashboard-1200.webp"
+      }
+    ]
+  },
+  "assets/factorypulse/machines.png": {
+    "width": 1400,
+    "height": 900,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/factorypulse-machines-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/factorypulse-machines-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/factorypulse-machines-1200.webp"
+      }
+    ]
+  },
+  "assets/factorypulse/status.png": {
+    "width": 1400,
+    "height": 900,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/factorypulse-status-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/factorypulse-status-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/factorypulse-status-1200.webp"
+      }
+    ]
+  },
+  "assets/factoryflow/admin-dashboard.png": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/factoryflow-admin-dashboard-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/factoryflow-admin-dashboard-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/factoryflow-admin-dashboard-1200.webp"
+      }
+    ]
+  },
+  "assets/factoryflow/operator-dashboard.png": {
+    "width": 1440,
+    "height": 1000,
+    "variants": [
+      {
+        "width": 480,
+        "src": "assets/responsive/factoryflow-operator-dashboard-480.webp"
+      },
+      {
+        "width": 800,
+        "src": "assets/responsive/factoryflow-operator-dashboard-800.webp"
+      },
+      {
+        "width": 1200,
+        "src": "assets/responsive/factoryflow-operator-dashboard-1200.webp"
+      }
+    ]
+  }
+}
