@@ -8,7 +8,9 @@
       const slides = [...section.querySelectorAll('.project-slide')];
       const index = slides.findIndex(slide => slide.dataset.project === key);
       const rect = section.getBoundingClientRect();
-      return Math.abs(rect.top + index * (rect.height - innerHeight) / (slides.length - 1)) < 2;
+      const travel = rect.height - section.querySelector('#projects-stage').offsetHeight;
+      return !document.documentElement.classList.contains('lenis-smooth') &&
+        Math.abs(rect.top + index * travel / (slides.length - 1)) < 2;
     }, id);
   }
   return target;

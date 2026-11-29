@@ -14,7 +14,7 @@ page.on('requestfailed',r=>failedRequests.push({url:r.url(),failure:r.failure()?
 const check=(name,value)=>{assert(value,name);checks.push(name);};
 try{
   await page.goto('http://127.0.0.1:4173',{waitUntil:'networkidle'});
-  await page.locator('.intro').waitFor({state:'detached',timeout:5000});
+  await page.locator('.intro').waitFor({state:'detached',timeout:11000});
   await page.waitForFunction(() => !document.querySelector('.hero-letter'));
   check('React Bits renders three spotlight gateways',await page.locator('.hero-gateways .spotlight-card').count()===3);
   check('React Bits signature renders',await page.locator('[data-react-signature] .shiny-text').count()===1);

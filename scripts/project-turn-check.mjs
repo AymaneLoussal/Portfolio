@@ -8,17 +8,90 @@ const browser = await ({chromium, firefox, webkit})[engine].launch(engine === 'c
 const ids = ['toolshare','ftmball','linkup','factorypulse','factoryflow'];
 await mkdir('qa/project-turn',{recursive:true});
 try {
-  for (const [width,height] of [[1440,900],[390,844]]) {
-    const page = await browser.newPage({viewport:{width,height},hasTouch:width < 760});
+  for (const [width,height] of [[1440,900],[390,844],[430,932]]) {
+    const page = await browser.newPage({viewport:{width,height},hasTouch:width < 760,isMobile:width < 760 && engine !== 'firefox'});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => {if (m.type() === 'error') errors.push(m.text());});
-    await page.goto('http://127.0.0.1:4173/#development',{waitUntil:'domcontentloaded'});
-    await page.evaluate(() => document.fonts.ready);
+    let releaseAssets;
+    const assetsReady = new Promise(resolve => { releaseAssets = resolve; });
+    await page.route(/\.ttf$|\/factory(?:pulse|flow)\/.+\.png$/, async route => {
+      await assetsReady;
+      await route.continue();
+    });
+    await page.addInitScript(() => sessionStorage.setItem('portfolio-v5-intro','seen'));
+    await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
     const section = page.locator('#projects-scroll');
     const stage = page.locator('#projects-stage');
     const scrollBy = y => page.evaluate(top => window.scrollBy({top,behavior:'instant'}), y);
     assert.equal(await section.evaluate(el=>el.offsetHeight), height * 5);
+    const state = () => section.evaluate(el => ({
+      top: el.getBoundingClientRect().top,
+      stage: el.querySelector('#projects-stage').getBoundingClientRect().top,
+      height: el.offsetHeight,
+      heading: el.querySelector('h3').getBoundingClientRect().top,
+      progress: Number(el.querySelector('nav').style.getPropertyValue('--project-progress'))
+    }));
+    const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const seek = async offset => {
+      await section.evaluate((el, offset) => scrollTo({top:scrollY + el.getBoundingClientRect().top + offset, behavior:'instant'}), offset);
+      await settle();
+    };
+    await seek(-90);
+    const pending = await state();
+    releaseAssets();
+    await page.evaluate(async () => {
+      const images = [...document.querySelectorAll('.factory-preview img')];
+      images.forEach(img => { img.loading = 'eager'; });
+      await Promise.all([document.fonts.ready, ...images.map(img => img.decode())]);
+    });
+    await settle();
+    const loaded = await state();
+    assert.equal(loaded.height, pending.height);
+    assert(Math.abs(loaded.heading - pending.heading) < 1, 'late assets moved ToolShare');
+    // The first card must already be posed before it enters, and sticky must
+    // take over at exactly zero in either direction, even across skipped frames.
+    await seek(-height - 40);
+    assert.equal(await section.locator('[data-project=toolshare]').evaluate(el => !el.inert && el.style.transform === 'scale(1)'), true);
+    for (const offset of [-70,-8,-1,0,1,8,70,-8,400,height*4+120,height*1.8,2,-1,-70,0,40]) {
+      await seek(offset);
+      const s = await state();
+      const travel = height * (ids.length - 1);
+      assert(Math.abs(s.stage - Math.min(Math.max(s.top,0),s.top + travel)) < 1, 'sticky boundary at ' + offset);
+      assert(Math.abs(s.progress - Math.min(1,Math.max(0,offset/travel))) < .001, 'turn position at ' + offset);
+      assert(await section.locator('.project-slide:not([inert])').isVisible(), 'blank active card');
+    }
+    if (width < 760) {
+      for (const offset of [-90, height * 1.43]) {
+        await seek(offset);
+        const before = await state();
+        for (const change of [-18,-60,-32,0]) {
+          await page.setViewportSize({width,height:height+change});
+          await settle();
+          const after = await state();
+          assert.equal(after.height, before.height, 'toolbar changed the scroll range');
+          assert(Math.abs(after.heading - before.heading) < 1, 'stationary heading jumped');
+          assert(Math.abs(after.progress - before.progress) < .001, 'toolbar moved the page turn');
+        }
+      }
+    }
+    await seek(height*1.43);
+    const beforeResize = await state();
+    await page.setViewportSize({width:width+40,height:height+50});
+    await settle();
+    const resized = await state();
+    assert.equal(resized.height, (height+50) * ids.length);
+    assert(Math.abs(resized.progress - beforeResize.progress) < .001, 'lost mid-turn progress on resize');
+    await page.setViewportSize({width,height});
+    await settle();
+    if (width < 760) {
+      await page.setViewportSize({width:height,height:width});
+      await settle();
+      assert.equal(await section.locator('[inert]').count(),0, 'short landscape list is accessible');
+      await page.setViewportSize({width,height});
+      await settle();
+      assert(Math.abs((await state()).progress - beforeResize.progress) < .002, 'lost turn across orientation changes');
+    }
     for (const [i,id] of ids.entries()) {
       await selectProject(page,id);
       assert.equal(await section.locator('.project-count').textContent(), '0'+(i+1)+' / 05');

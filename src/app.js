@@ -6,34 +6,6 @@
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer=matchMedia('(hover: hover) and (pointer: fine)');
   $('#year').textContent=new Date().getFullYear();
-  // A finite decorative opening: content loads normally and any navigation exits it.
-  const intro=$('.intro'),introEvents=new AbortController();
-  let introTimer,introFrame=0;
-  function dismissIntro(){
-    clearTimeout(introTimer);cancelAnimationFrame(introFrame);introEvents.abort();
-    const restore=intro?.contains(document.activeElement);
-    intro?.remove();if(restore)document.querySelector('.brand')?.focus();
-    document.dispatchEvent(new CustomEvent('portfolio:intro-end'));
-  }
-  try{
-    if(sessionStorage.getItem('portfolio-v5-intro')||motion.matches||location.hash||scrollY>0)dismissIntro();
-    else{
-      sessionStorage.setItem('portfolio-v5-intro','seen');
-      intro.classList.add('show');intro.removeAttribute('aria-hidden');$('#skip-intro').tabIndex=0;
-      const options={signal:introEvents.signal};
-      $('#skip-intro').addEventListener('click',dismissIntro,options);
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab')dismissIntro();},options);
-      window.addEventListener('hashchange',dismissIntro,options);
-      window.addEventListener('scroll',dismissIntro,{...options,passive:true});
-      window.addEventListener('pagehide',dismissIntro,options);
-      motion.addEventListener('change',dismissIntro,options);
-      intro.addEventListener('pointermove',e=>{
-        if(introFrame)return;
-        introFrame=requestAnimationFrame(()=>{introFrame=0;intro.style.setProperty('--intro-x',((e.clientX/innerWidth-.5)*12)+'px');intro.style.setProperty('--intro-y',((e.clientY/innerHeight-.5)*8)+'px');});
-      },{...options,passive:true});
-      introTimer=setTimeout(dismissIntro,3600);
-    }
-  }catch{dismissIntro();}
   function sound(type){window.portfolioSound?.play(type);}
 
   const menu=$('#mobile-menu-drawer'),toggle=$('#mobile-menu-toggle');

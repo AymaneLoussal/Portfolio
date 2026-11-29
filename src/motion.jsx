@@ -11,7 +11,7 @@ import ShinyText from './components/react-bits/ShinyText';
 import './motion.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
-window.portfolioMotion = true;
+ScrollTrigger.config({ignoreMobileResize:true});
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 const roots = [];
 
@@ -49,13 +49,20 @@ progress.setAttribute('aria-hidden', 'true');
 document.body.append(progress);
 const media = gsap.matchMedia();
 let lenis;
+window.portfolioMotion = {
+  scrollTo(top, immediate) {
+    if (!lenis) return window.scrollTo({top, behavior: immediate ? 'instant' : 'smooth'});
+    if (immediate) lenis.resize();
+    lenis.scrollTo(top, {immediate, force: immediate});
+  }
+};
 
 media.add('(prefers-reduced-motion: no-preference)', () => {
   lenis = new Lenis({
     duration: 1.05,
     smoothWheel: true,
     syncTouch: false,
-    prevent: node => node.closest('dialog, #mobile-menu-drawer, #projects-scroll.turn-enabled')
+    prevent: node => node.closest('dialog, #mobile-menu-drawer')
   });
   document.documentElement.classList.add('motion-ready');
   lenis.on('scroll', ScrollTrigger.update);
@@ -171,8 +178,9 @@ function revealHero() {
     });
   });
 }
+document.addEventListener('portfolio:hero-reveal', revealHero, {once: true});
 document.addEventListener('portfolio:intro-end', revealHero, {once: true});
-addEventListener('DOMContentLoaded', () => {if (!document.querySelector('.intro')) revealHero();});
+addEventListener('DOMContentLoaded', () => {if (!document.querySelector('.intro:not(.landing)')) revealHero();});
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 addEventListener('load', () => ScrollTrigger.refresh(), {once: true});
 addEventListener('pagehide', event => {
