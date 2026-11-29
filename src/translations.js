@@ -310,5 +310,6 @@ window.portfolioTranslations = {
   "Experience": "Expérience",
   "June–August 2026": "Juin–août 2026",
   "Full-stack web development program": "Formation en développement web full-stack",
-  "Full-stack intern, EPS Education": "Stagiaire full-stack, EPS Education"
+  "Full-stack intern, EPS Education": "Stagiaire full-stack, EPS Education",
+  "WORLD 0": "MONDE 0"
 };

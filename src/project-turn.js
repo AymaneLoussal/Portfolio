@@ -150,6 +150,12 @@
   });
   window.addEventListener('pageshow', schedule);
   reduced.addEventListener('change', () => configure(true));
+  let layoutLanguage = document.documentElement.lang;
+  document.addEventListener('portfolio:language', ({detail}) => {
+    if (detail === layoutLanguage) return;
+    layoutLanguage = detail;
+    requestAnimationFrame(() => configure(true));
+  });
   dialog.addEventListener('close', schedule);
   section.style.setProperty('--project-count', slides.length);
   slides.forEach((slide, i) => slide.style.setProperty('--project-layer', slides.length - i));
