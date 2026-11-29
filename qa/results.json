@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "date": "2026-11-28T00:03:49.989Z",
+  "date": "2026-11-29T13:40:22.140Z",
   "checks": [
     "React Bits renders three spotlight gateways",
     "React Bits signature renders",
@@ -54,6 +54,7 @@
     "Image loads uncropped: assets/tech/github.svg",
     "Image loads uncropped: assets/tech/docker.svg",
     "Image loads uncropped: assets/tech/playwright.svg",
+    "Image loads uncropped: assets/ftmball/chat.png",
     "Image loads uncropped: assets/factorypulse/dashboard.png",
     "Image loads uncropped: assets/factoryflow/admin-dashboard.png",
     "Image loads uncropped: assets/modeling-02.jpg",
@@ -65,7 +66,7 @@
     "Image loads uncropped: assets/football.jpg",
     "Image loads uncropped: assets/NPQY0942.JPG",
     "Image loads uncropped: assets/modeling-02.jpg",
-    "Image loads uncropped: assets/cv/cv-fr.webp",
+    "Image loads uncropped: assets/cv/cv-en.webp",
     "Pitch responds to keyboard",
     "Midfielder selection updates pressed state",
     "Pitch highlights midfield",

@@ -1,4 +1,4 @@
-Case-insensitive first-name prefix audit of Git-tracked working files
+Case-insensitive first-name prefix audit of repository files
 Text positions are one-based line and column. Binary matches, if present, use zero-based raw byte offsets. Compressed image pixels and PDF streams are not text. The generated listing excludes itself.
 
 Short spelling and legacy identifiers (104)
@@ -99,7 +99,7 @@ index.html:2   columns 189, 307, 496
 index.html:3   columns 37, 105, 175, 352, 446, 530, 673, 749, 815, 852, 952, 1084
 index.html:6   columns 47
 index.html:10   columns 71, 145
-index.html:12   columns 516, 624, 783, 942, 2348
+index.html:12   columns 516, 624, 783, 942, 2341
 index.html:13   columns 500, 10180, 13631
 index.html:15   columns 924, 1595, 2303, 2998, 3712, 4117, 4470
 index.html:17   columns 788, 1152, 1499, 1919
@@ -123,7 +123,7 @@ scripts/build-page.mjs:39   columns 189, 307, 496
 scripts/build-page.mjs:40   columns 37, 105, 175, 352, 446, 530, 673, 749, 815, 852, 952, 1084
 scripts/build-page.mjs:43   columns 47
 scripts/build-page.mjs:47   columns 71, 145
-scripts/build-page.mjs:49   columns 516, 653, 1911
+scripts/build-page.mjs:49   columns 516, 653, 1904
 scripts/build-page.mjs:50   columns 500
 scripts/build-page.mjs:52   columns 1110
 scripts/build-page.mjs:54   columns 648, 793, 1130

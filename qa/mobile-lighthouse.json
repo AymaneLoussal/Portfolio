@@ -1,0 +1,21 @@
+{
+  "method": "Lighthouse mobile, local static HTTP server, fresh profiles, default simulated throttling, one navigation per revision",
+  "before": {
+    "revision": "1c37ced",
+    "lighthouse": "12.8.2",
+    "performance": 35,
+    "lcpMs": 15020.3079,
+    "cls": 0.002431610044749302,
+    "totalBytes": 2465948,
+    "imageBytes": 822282
+  },
+  "after": {
+    "revision": "786b265",
+    "lighthouse": "12.8.2",
+    "performance": 42,
+    "lcpMs": 10575.256422040467,
+    "cls": 0.0585278307696535,
+    "totalBytes": 1740613,
+    "imageBytes": 58536
+  }
+}
