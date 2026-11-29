@@ -20,14 +20,24 @@ window.portfolioContent = {
       "architecture": "The React client consumes the Express API; MongoDB stores data and Docker packages the backend.",
       "focus": "Equipment catalogue · Authentication · API integration",
       "diagram": [
-        "Client",
+        "React / Vite",
         "Express API",
         "MongoDB"
       ],
-      "note": "The source repository is not included in this portfolio. Authentication, booking concurrency, deployment status, and individual contributions still need repository verification.",
+      "note": "The source repository is not included in this portfolio. Authentication, booking concurrency, deployment status, and individual contributions still need repository verification. The dashboard image below is a design concept, not an application screenshot.",
       "repository": "",
       "liveDemo": "",
-      "screenshotTodo": "assets/toolshare/overview.png",
+      "heading": "Industrial Equipment Management",
+        "screenshots": [
+          {
+            "src": "assets/ToolShare/toolshare-dashboard.webp",
+            "title": "Dashboard design concept",
+            "showcase": "Dashboard concept",
+            "alt": "ToolShare dashboard interface concept",
+            "width": 1440,
+            "height": 1080
+          }
+        ],
       "caseStudy": {
         "problem": "Centralizing equipment availability and reservations.",
         "built": "REST API and React equipment interface.",
@@ -107,9 +117,19 @@ window.portfolioContent = {
         "Eloquent models"
       ],
       "repository": "https://github.com/AymaneLoussal/linkup",
-      "note": "Source reviewed: composer.json, routes/web.php, and PostController.php. Routes also cover friend requests, likes, comments, and a feed. This is a source review, not a production or security certification; individual contribution boundaries are not documented. No WebSocket or Reverb claim is made.",
+      "note": "Source reviewed: composer.json, routes/web.php, and PostController.php. Routes also cover friend requests, likes, comments, and a feed. This is a source review, not a production or security certification; individual contribution boundaries are not documented. No WebSocket or Reverb claim is made. The dashboard image below is a design concept consistent with the implemented features.",
       "liveDemo": "",
-      "screenshotTodo": "assets/linkup/overview.png",
+      "screenshots": [
+        {
+          "src": "assets/linkup/dashboard.webp",
+          "title": "Interface concept",
+          "showcase": "Interface concept",
+          "alt": "LinkUp interface concept showing the social feed, post creation and profile sidebar",
+          "width": 1200,
+          "height": 750,
+          "subtitle": "LinkUp / Interface design concept"
+        }
+      ],
       "caseStudy": {
         "problem": "Connecting people through shared content.",
         "built": "Posts, profiles and social interactions.",
@@ -168,8 +188,6 @@ window.portfolioContent = {
         "learned": "Shared state, components and React testing."
       }
     },
-    {
-      "id": "factoryflow",
       "name": "FactoryFlow",
       "heading": "Industrial Production & Inventory Management",
       "category": "Industrial application",
