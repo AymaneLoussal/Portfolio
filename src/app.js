@@ -51,13 +51,31 @@
         const frame=document.createElement('span');frame.className='screen-frame';
         const chrome=document.createElement('span');chrome.className='screen-chrome';chrome.setAttribute('aria-hidden','true');chrome.innerHTML='<i></i><i></i><i></i><b>'+p.name+' / WORKSPACE</b>';
         const img=document.createElement('img');Object.assign(img,{src:g.src,alt:g.alt,width:g.width,height:g.height,loading:'lazy',decoding:'async'});
-        const picture=document.createElement('picture');
-        const source=document.createElement('source');
-        const stem=g.src.slice('assets/'.length).replace(/\.png$/,'').replaceAll('/','-');
-        source.type='image/webp';
-        source.srcset=[480,800,1200].map(w=>'assets/responsive/'+stem+'-'+w+'.webp '+w+'w').join(', ');
-        source.sizes='(max-width:700px) 85vw, 650px';
-        picture.append(source,img);frame.append(chrome,picture);
+        
+const picture = document.createElement("picture");
+
+if (/\.png$/i.test(g.src)) {
+  const source = document.createElement("source");
+
+  const stem = g.src
+    .slice("assets/".length)
+    .replace(/\.png$/i, "")
+    .replaceAll("/", "-");
+
+  source.type = "image/webp";
+
+  source.srcset = [480, 800, 1200]
+    .map((w) => "assets/responsive/" + stem + "-" + w + ".webp " + w + "w")
+    .join(", ");
+
+  source.sizes = "(max-width:700px) 85vw, 650px";
+
+  picture.append(source);
+}
+
+picture.append(img);
+frame.append(chrome, picture);
+
         const caption=document.createElement('span');caption.className='screen-caption';
         const label=document.createElement('span');label.textContent=g.showcase;const number=document.createElement('span');number.className='mono';number.textContent='0'+(index+1)+' / VIEW';
         caption.append(label,number);button.append(frame,caption);row.append(button);

@@ -124,15 +124,62 @@ try{
   check('Verified LinkUp repository link',await page.locator('.repository-link').getAttribute('href')==='https://github.com/AymaneLoussal/linkup');
   check('Retired concepts absent',!await page.locator('body').innerText().then(t=>/beyond code|parkour|four dimensions/i.test(t)));
   check('Team and positions present',(await page.locator('.athlete-profile').textContent()).includes('Difaa Safi')&&(await page.locator('.athlete-profile').textContent()).includes('Winger / Midfielder'));
-  await page.setViewportSize({width:1440,height:1000});
-  for(const kind of ['editorial','stadium','reconnect']){
-    const transition=page.locator('[data-transition="'+kind+'"]');
-    await transition.evaluate(el=>scrollTo({top:el.offsetTop-innerHeight*.22,behavior:'instant'}));await page.waitForTimeout(100);
-    const a=Number(await transition.getAttribute('data-progress'));
-    await page.evaluate(()=>scrollBy({top:300,behavior:'instant'}));await page.waitForTimeout(100);
-    const b=Number(await transition.getAttribute('data-progress'));
-    check(`${kind}: animation follows native scroll`,b>a);
-  }
+ 
+await page.setViewportSize({ width: 1440, height: 1000 });
+
+await page.waitForTimeout(500);
+
+for (const kind of ["editorial", "stadium", "reconnect"]) {
+  const transition = page.locator(`[data-transition="${kind}"]`);
+
+  await transition.evaluate((el) => {
+    const top = el.getBoundingClientRect().top + window.scrollY;
+
+    window.scrollTo({
+      top: top - innerHeight * 0.22,
+      behavior: "instant",
+    });
+  });
+
+  await page.waitForFunction(
+    (kind) => {
+      const el = document.querySelector(`[data-transition="${kind}"]`);
+
+      return (
+        Number(el.dataset.progress) <= 0.15 &&
+        Math.abs(el.getBoundingClientRect().top - innerHeight * 0.22) < 20
+      );
+    },
+    kind,
+    { timeout: 5000 },
+  );
+
+  const a = Number(await transition.getAttribute("data-progress"));
+
+  await page.evaluate(() => {
+    window.scrollBy({
+      top: 300,
+      behavior: "instant",
+    });
+  });
+
+  await page.waitForFunction(
+    ({ kind, a }) => {
+      const el = document.querySelector(`[data-transition="${kind}"]`);
+
+      return Number(el.dataset.progress) > a;
+    },
+    { kind, a },
+    { timeout: 5000 },
+  );
+
+  const b = Number(await transition.getAttribute("data-progress"));
+
+  console.log(`${kind}:`, { before: a, after: b });
+
+  check(`${kind}: animation follows native scroll`, b > a);
+}
+
   await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#football').evaluate(el=>scrollTo({top:el.offsetTop,behavior:'instant'}));
   await page.waitForFunction(() => !document.documentElement.classList.contains('lenis'));
   check('Reduced motion tears down Lenis',await page.locator('html').evaluate(el=>!el.classList.contains('motion-ready')));
@@ -141,9 +188,14 @@ try{
   check('Motion can be re-enabled without reloading',await page.locator('html').evaluate(el=>el.classList.contains('motion-ready')));
   await page.emulateMedia({reducedMotion:'reduce'});
   check('Reduced motion removes sticky transition scenes',await page.locator('.transition-stage').first().evaluate(el=>getComputedStyle(el).position==='relative'));
-  check('No unexpected HTTP errors',httpErrors.length===0);
-  check('No console errors',consoleErrors.length===0);
-  check('No uncaught JavaScript errors',errors.length===0);
+  console.log("HTTP errors:", httpErrors);
+  console.log("Console errors:", consoleErrors);
+  console.log("JavaScript errors:", errors);
+  console.log("Failed requests:", failedRequests);
+
+  check("No unexpected HTTP errors", httpErrors.length === 0);
+  check("No console errors", consoleErrors.length === 0);
+  check("No uncaught JavaScript errors", errors.length === 0);
   const report={version:5,date:new Date().toISOString(),checks,errors,consoleErrors,httpErrors,failedRequests,notes:['Intentional Three.js request abort tests fallback. Swipe verified through touch event dispatch, not a physical device.','Browser: installed headless Chrome. No Lighthouse score measured.']};
   await writeFile('qa/results.json',JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
