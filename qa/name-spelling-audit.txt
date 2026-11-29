@@ -1,0 +1,154 @@
+Case-insensitive first-name prefix audit of Git-tracked working files
+Text positions are one-based line and column. Binary matches, if present, use zero-based raw byte offsets. Compressed image pixels and PDF streams are not text. The generated listing excludes itself.
+
+Short spelling and legacy identifiers (104)
+PORTFOLIO_AUDIT_FOR_REVIEW.md:53   columns 94
+README.md:34   columns 139
+assets/cv/cv-en.pdf byte 303
+assets/cv/cv-fr.pdf byte 208212
+backup/index.original.html:44   columns 112
+backup/index.original.html:110   columns 11
+backup/index.original.html:143   columns 11
+backup/index.original.html:149   columns 78
+backup/index.original.html:177   columns 16
+backup/index.original.html:374   columns 11
+backup/index.original.html:392   columns 11
+backup/index.original.html:410   columns 11
+backup/index.original.html:428   columns 11
+backup/index.original.html:497   columns 92
+backup/index.original.html:508   columns 97
+backup/index.original.html:516   columns 11
+backup/index.original.html:544   columns 11
+backup/index.original.html:612   columns 104
+backup/index.original.html:623   columns 197
+backup/index.original.html:626   columns 63
+backup/index.original.html:630   columns 202
+backup/index.original.html:633   columns 68
+backup/index.original.html:652   columns 80
+backup/index.original.html:669   columns 70
+backup/index.original.html:1113   columns 75
+backup/index.original.html:1151   columns 57
+backup/pre-v5/README.md:1   columns 3
+backup/pre-v5/index.html:4   columns 8
+backup/pre-v5/index.html:5   columns 35
+backup/pre-v5/index.html:6   columns 79
+backup/pre-v5/index.html:11   columns 45
+backup/pre-v5/index.html:12   columns 71
+backup/pre-v5/index.html:14   columns 363
+backup/pre-v5/index.html:16   columns 312, 389, 557
+backup/pre-v5/index.html:18   columns 492, 1001, 1502, 1990
+backup/pre-v5/index.html:49   columns 237
+backup/pre-v5/index.html:50   columns 205
+backup/pre-v5/index.html:51   columns 260, 334, 437, 462, 671, 772
+backup/pre-v5/index.html:52   columns 70
+backup/pre-v5/index.html:53   columns 407
+backup/pre-v5/package-lock.json:2   columns 12
+backup/pre-v5/package-lock.json:8   columns 16
+backup/pre-v5/package.json:2   columns 12
+backup/pre-v5/scripts/browser-check.mjs:50   columns 98
+backup/pre-v5/scripts/build-page.mjs:7   columns 89
+backup/pre-v5/scripts/build-page.mjs:11   columns 8
+backup/pre-v5/scripts/build-page.mjs:12   columns 35
+backup/pre-v5/scripts/build-page.mjs:13   columns 79
+backup/pre-v5/scripts/build-page.mjs:18   columns 45
+backup/pre-v5/scripts/build-page.mjs:19   columns 71
+backup/pre-v5/scripts/build-page.mjs:21   columns 363
+backup/pre-v5/scripts/build-page.mjs:23   columns 312, 389, 557
+backup/pre-v5/scripts/build-page.mjs:26   columns 899
+backup/pre-v5/scripts/build-page.mjs:27   columns 205
+backup/pre-v5/scripts/build-page.mjs:28   columns 260, 334, 437, 462, 671, 772
+backup/pre-v5/scripts/build-page.mjs:29   columns 70
+backup/pre-v5/scripts/build-page.mjs:30   columns 407
+backup/pre-v5/src/content.js:10   columns 107
+backup/pre-v5/src/content.js:11   columns 101
+backup/pre-v5/src/content.js:12   columns 100
+backup/pre-v5/src/content.js:13   columns 95
+index.html:13   columns 13561
+index.html:15   columns 4387
+index.html:17   columns 1838
+index.html:19   columns 275, 553, 823
+index.html:38   columns 96, 123
+index.html:39   columns 570
+qa/project-turn/source.diff:9   columns 190, 305, 493
+qa/project-turn/source.diff:10   columns 190, 305, 493
+qa/project-turn/source.diff:11   columns 142
+qa/project-turn/source.diff:12   columns 72, 145
+qa/project-turn/source.diff:14   columns 1648
+qa/project-turn/source.diff:18   columns 1111
+qa/v5.3/RESULTS.md:21   columns 30
+scripts/browser-check.mjs:72   columns 98
+scripts/browser-check.mjs:122   columns 148
+scripts/build-page.mjs:7   columns 14
+scripts/check.mjs:13   columns 46
+scripts/check.mjs:17   columns 99
+
+Correct longer spelling and matching identifiers (142)
+PORTFOLIO_AUDIT_FOR_REVIEW.md:53   columns 149
+README.md:1   columns 4
+README.md:63   columns 71, 142, 217, 305
+README.md:84   columns 302
+assets/cv/cv-en.pdf byte 502
+assets/cv/cv-en.pdf byte 685
+assets/cv/cv-en.pdf byte 65899
+assets/cv/cv-en.pdf byte 66119
+assets/cv/cv-fr.pdf byte 208509
+assets/cv/cv-fr.pdf byte 208680
+assets/cv/cv-fr.pdf byte 208831
+assets/portfolio-motion.js:9   columns 124028, 126732, 126786
+index.html:2   columns 189, 307, 496
+index.html:3   columns 37, 105, 175, 352, 446, 530, 673, 749, 815, 852, 952, 1084
+index.html:6   columns 47
+index.html:10   columns 71, 145
+index.html:12   columns 516, 624, 783, 942, 2348
+index.html:13   columns 500, 10180, 13631
+index.html:15   columns 924, 1595, 2303, 2998, 3712, 4117, 4470
+index.html:17   columns 788, 1152, 1499, 1919
+index.html:19   columns 345, 620, 890
+index.html:26   columns 295, 425
+index.html:27   columns 487
+index.html:34   columns 62
+index.html:38   columns 343, 537, 767
+index.html:39   columns 63, 650
+package-lock.json:2   columns 12
+package-lock.json:8   columns 16
+package.json:2   columns 12
+qa/project-turn/source.diff:14   columns 517, 654
+qa/project-turn/source.diff:15   columns 501
+qa/project-turn/source.diff:16   columns 501
+robots.txt:4   columns 18
+scripts/browser-check.mjs:120   columns 86
+scripts/browser-check.mjs:124   columns 125
+scripts/build-page.mjs:8   columns 83
+scripts/build-page.mjs:39   columns 189, 307, 496
+scripts/build-page.mjs:40   columns 37, 105, 175, 352, 446, 530, 673, 749, 815, 852, 952, 1084
+scripts/build-page.mjs:43   columns 47
+scripts/build-page.mjs:47   columns 71, 145
+scripts/build-page.mjs:49   columns 516, 653, 1911
+scripts/build-page.mjs:50   columns 500
+scripts/build-page.mjs:52   columns 1110
+scripts/build-page.mjs:54   columns 648, 793, 1130
+scripts/build-page.mjs:63   columns 138, 258
+scripts/build-page.mjs:64   columns 455
+scripts/build-page.mjs:71   columns 62
+scripts/build-page.mjs:75   columns 309, 503, 733
+scripts/build-page.mjs:76   columns 63
+scripts/check.mjs:14   columns 42
+sitemap.xml:2   columns 79
+src/content.js:106   columns 41
+src/content.js:218   columns 15
+src/content.js:226   columns 15
+src/content.js:234   columns 15
+src/content.js:242   columns 15
+src/content.js:250   columns 15
+src/cv.mjs:41   columns 59
+src/cv.mjs:109   columns 58, 106
+src/translations.js:92   columns 4, 43
+src/translations.js:180   columns 4, 37
+src/translations.js:182   columns 4, 65
+src/translations.js:183   columns 25, 94
+src/translations.js:184   columns 4, 65
+src/translations.js:185   columns 4, 76
+src/translations.js:186   columns 4, 70
+src/translations.js:187   columns 4, 67
+src/translations.js:188   columns 4, 71
+src/translations.js:189   columns 4, 106
