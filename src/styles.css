@@ -303,3 +303,5 @@ body[data-nav-light="false"] .world-nav{color:#eef1f7}
 .hero-intent .availability:not([hidden]){display:table;margin-bottom:12px;padding:4px 8px;border:1px solid var(--line);color:var(--accent)}.hero-intent .button.hero-cv{background:var(--text);color:var(--bg);font:600 12px var(--sans);padding:10px 15px;margin:12px 0 6px}.experience{border-top:1px solid var(--line);padding-top:18px;margin-top:36px}.experience h3{font-size:20px}.experience ol{list-style:none;padding:0;display:flex;gap:clamp(18px,5vw,72px);flex-wrap:wrap}.experience li{display:grid;gap:3px;font-size:13px}.experience .mono,.tech-panel .tech-use{font-size:10px;color:var(--muted)}.experience p{margin:0}.tech-panel .tech-use{max-width:11em;text-align:center;line-height:1.3}
 
 picture{display:contents}
+
+.contact-bottom .socials{flex-wrap:wrap}
