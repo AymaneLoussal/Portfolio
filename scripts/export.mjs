@@ -3,7 +3,7 @@ import {checkVerification} from './check-verification.mjs';
 
 // Publish only runtime files; keep backups and development tools private.
 await mkdir('dist', {recursive:true});
-for (const entry of ['index.html', 'favicon.svg', 'src', 'assets']) {
+for (const entry of ['index.html', 'favicon.svg', 'sitemap.xml', 'robots.txt', 'src', 'assets']) {
   await cp(entry, `dist/${entry}`, {recursive:true});
 }
 await checkVerification('dist/index.html');
