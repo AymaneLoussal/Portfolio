@@ -298,5 +298,12 @@ window.portfolioTranslations = {
   "DRAG": "GLISSER",
   "EXPLORE": "EXPLORER",
   "SELECT": "CHOISIR",
-  "VIEW": "VOIR"
+  "VIEW": "VOIR",
+  "Screenshot pending": "Capture à fournir",
+  "Team management · Match scheduling · Team and private chat": "Gestion des équipes · Calendrier des matchs · Messagerie collective et privée",
+  "Problem": "Problème",
+  "What I built": "Ma réalisation",
+  "What I learned": "Mon apprentissage",
+  "TODO": "À compléter",
+  "Live demo ↗": "Démo en ligne ↗"
 };
