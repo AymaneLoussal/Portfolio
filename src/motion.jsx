@@ -1,4 +1,5 @@
 import {setupCV} from './cv.mjs';
+import {setupPortraitCarousel} from './portrait-carousel.mjs';
 import {createRoot} from 'react-dom/client';
 import {useEffect, useState} from 'react';
 import gsap from 'gsap';
@@ -73,7 +74,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.from(heading, {y: 38, opacity: 0.3, duration: 1.1, ease: 'power3.out',
       scrollTrigger: {trigger: heading, start: 'top 92%', once: true}});
   });
-  gsap.utils.toArray('.gallery-item, .athlete-profile, .contact-path').forEach((element) => {
+  gsap.utils.toArray('.athlete-profile, .contact-path').forEach((element) => {
     gsap.from(element, {y: 32, opacity: 0.25, duration: 0.85, ease: 'power2.out',
       scrollTrigger: {trigger: element, start: 'top 96%', once: true}});
   });
@@ -215,3 +216,4 @@ techTabs.forEach((tab, index) => {
 });
 
 setupCV();
+setupPortraitCarousel();

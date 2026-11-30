@@ -3,7 +3,7 @@
   "private": true,
   "version": "5.0.0",
   "scripts": {
-    "test": "node scripts/browser-check.mjs && node scripts/project-turn-check.mjs && node scripts/portfolio-acceptance.mjs",
+    "test": "node scripts/browser-check.mjs && node scripts/project-turn-check.mjs && node scripts/portfolio-acceptance.mjs && node scripts/portrait-carousel-check.mjs",
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build-motion.mjs && node scripts/build-page.mjs",
     "check": "node --check src/app.js && node --check src/sculpture.js && node --check src/content.js && node scripts/check.mjs"

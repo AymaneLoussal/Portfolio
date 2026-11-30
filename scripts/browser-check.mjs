@@ -89,6 +89,7 @@ try{
   await page.locator('#mobile-menu-drawer a[href="#football"]').click();
   check('Mobile menu link navigates',new URL(page.url()).hash==='#football');
   check('Mobile menu closes',await page.locator('#mobile-menu-drawer').evaluate(e=>e.hidden));
+  await page.locator('.portrait-dots button').nth(1).click();
   await page.locator('.editorial-card').nth(1).click();await page.locator('.lightbox-next').click();
   check('Mobile gallery controls work',await page.locator('#lightbox-counter').textContent()==='3 / 5');
   await page.locator('#lightbox').evaluate(el=>{

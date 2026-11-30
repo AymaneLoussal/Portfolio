@@ -68,6 +68,7 @@ try {
     await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForFunction(n => window.sculptureDraws > n, hiddenCount);
     const photo = page.locator('.editorial-card').last();
+    await page.locator('.portrait-dots button').last().click();
     await photo.scrollIntoViewIfNeeded();
     await photo.locator('img').evaluate(img => img.decode());
     await stationary();
