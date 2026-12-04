@@ -54,7 +54,7 @@
     entered=true;
     window.portfolioSound?.enter();
     let seen=false;
-    try { seen=sessionStorage.getItem('portfolio-v5-intro')==='seen'; sessionStorage.setItem('portfolio-v5-intro','seen'); } catch {}
+    try { seen=sessionStorage.getItem('portfolio-poster-v6-intro')==='seen'; sessionStorage.setItem('portfolio-poster-v6-intro','seen'); } catch {}
     if(seen || location.hash || reduced.matches) { fade(reduced.matches?1000:250); return; }
     intro.className='intro poster-opening';
     intro.setAttribute('aria-label','Portfolio opening');
