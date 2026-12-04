@@ -30,7 +30,24 @@
  function play(kind='click'){
   if(!enabled||!ctx||ctx.state!=='running'||document.hidden||videoPaused)return;
   const now=ctx.currentTime,gain=ctx.createGain();gain.connect(master);
-  if(kind==='world'){
+  if(kind==='ball'||kind==='click'){
+   // Short filtered noise transient plus a pitched impact, rather than a beep.
+   const ball=kind==='ball',duration=ball?.19:.045;
+   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(data.length*(ball?.16:.12)));
+   const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),hit=ctx.createOscillator(),body=ctx.createGain();
+   noise.buffer=buffer;filter.type='bandpass';filter.frequency.value=ball?850:2800;filter.Q.value=ball?.65:.8;
+   noise.connect(filter);filter.connect(gain);
+   gain.gain.value=ball?.65:.26;
+   hit.type=ball?'sine':'triangle';hit.frequency.setValueAtTime(ball?145:1050,now);
+   hit.frequency.exponentialRampToValueAtTime(ball?48:450,now+(ball?.13:.025));
+   body.gain.setValueAtTime(ball?.58:.055,now);
+   body.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   hit.connect(body);body.connect(master);
+   noise.start(now);hit.start(now);hit.stop(now+duration);
+   noise.onended=()=>{noise.disconnect();filter.disconnect();gain.disconnect();};
+   hit.onended=()=>{hit.disconnect();body.disconnect();};
+  }else if(kind==='world'){
    const duration=.55,buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
    const n=ctx.createBufferSource(),f=ctx.createBiquadFilter();n.buffer=buffer;f.type='bandpass';f.frequency.setValueAtTime(300,now);f.frequency.exponentialRampToValueAtTime(3500,now+duration);n.connect(f);f.connect(gain);
@@ -45,10 +62,10 @@
   try{init();await ctx.resume();if(token!==generation||!enabled)return;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.2,ctx.currentTime+.5);startAmbience();}
   catch{if(token===generation){enabled=false;sync();}}
  }
- function enter(){entered=true;if(!muted())setEnabled(true);}
+ function enter(){entered=true;if(!muted())setEnabled(true).then(()=>play('click'));}
  button.addEventListener('click',()=>{entered=true;persist(enabled);setEnabled(!enabled);});
- document.addEventListener('portfolio:world',e=>{world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play('world');}});
- document.addEventListener('click',e=>{if(e.target.closest?.('a,button')&&!e.target.closest('#sound-toggle-btn,#portfolio-enter'))play();});
+ document.addEventListener('portfolio:world',e=>{world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play(world==='football'?'ball':'world');}});
+ document.addEventListener('click',e=>{const control=e.target.closest?.('a,button');if(control&&!control.closest('#sound-toggle-btn,#portfolio-enter'))play(control.closest('#football')?'ball':'click');});
  function pause(){if(ctx){stopAmbience(.02);ctx.suspend().catch(()=>{});}}
  function resume(){if(entered&&enabled&&!document.hidden&&!videoPaused)setEnabled(true);}
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
