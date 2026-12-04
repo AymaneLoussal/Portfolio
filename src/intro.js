@@ -49,13 +49,15 @@
   intro.setAttribute('aria-label','Enter portfolio');
   intro.innerHTML = '<div class="entry-content"><p class="mono">AYMANE LOUSSAL / 2026</p><strong>THREE WORLDS.<br>ONE IDENTITY.</strong><button id="portfolio-enter" type="button"><span aria-hidden="true">◖))</span> Enter</button><small>with sound · headphones recommended</small></div>';
   document.addEventListener('DOMContentLoaded',()=>{ if(!ended) {lock(); intro.querySelector('button')?.focus({preventScroll:true});} },{once:true,...options});
-  intro.querySelector('button').addEventListener('click',()=>{
+  intro.querySelector('button').addEventListener('click',event=>{
+    event.stopPropagation();
     if(entered) return;
     entered=true;
     window.portfolioSound?.enter();
     let seen=false;
-    try { seen=sessionStorage.getItem('portfolio-poster-v6-intro')==='seen'; sessionStorage.setItem('portfolio-poster-v6-intro','seen'); } catch {}
+    try { seen=sessionStorage.getItem('portfolio-poster-v7-intro')==='seen'; } catch {}
     if(seen || location.hash || reduced.matches) { fade(reduced.matches?1000:250); return; }
+    try { sessionStorage.setItem('portfolio-poster-v7-intro','seen'); } catch {}
     intro.className='intro poster-opening';
     intro.setAttribute('aria-label','Portfolio opening');
     intro.innerHTML='<div class="poster-star" aria-hidden="true">✦</div><div class="poster-meta mono">DEVELOPMENT · MODELING · FOOTBALL</div><div class="poster-type" aria-hidden="true"><span data-first></span><span data-last></span></div><div class="poster-tag mono">THREE WORLDS. ONE IDENTITY.<br>2026</div><span class="poster-arrow" aria-hidden="true">↗</span><div class="poster-worlds" aria-hidden="true"><img alt="" class="poster-photo"><div class="poster-world-title"><strong></strong><p></p></div></div><button id="skip-intro" type="button">Skip intro ↗</button>';
