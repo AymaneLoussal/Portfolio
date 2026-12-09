@@ -5,7 +5,7 @@ import {selectProject} from './select-project.mjs';
 
 const engine = process.argv[2] || 'chromium';
 const browser = await ({chromium, firefox, webkit})[engine].launch(engine === 'chromium' ? {channel:'chrome'} : {});
-const ids = ['toolshare','ftmball','linkup','factorypulse','factoryflow'];
+const ids = ['toolshare','ftmball','linkup','factorypulse','factoryflow','aetherion'];
 await mkdir('qa/project-turn',{recursive:true});
 try {
   for (const [width,height] of [[1440,900],[390,844],[430,932]]) {
@@ -24,7 +24,7 @@ try {
     const section = page.locator('#projects-scroll');
     const stage = page.locator('#projects-stage');
     const scrollBy = y => page.evaluate(top => window.scrollBy({top,behavior:'instant'}), y);
-    assert.equal(await section.evaluate(el=>el.offsetHeight), height * 5);
+    assert.equal(await section.evaluate(el=>el.offsetHeight), height * ids.length);
     const state = () => section.evaluate(el => ({
       top: el.getBoundingClientRect().top,
       stage: el.querySelector('#projects-stage').getBoundingClientRect().top,
@@ -94,7 +94,7 @@ try {
     }
     for (const [i,id] of ids.entries()) {
       await selectProject(page,id);
-      assert.equal(await section.locator('.project-count').textContent(), '0'+(i+1)+' / 05');
+      assert.equal(await section.locator('.project-count').textContent(), '0'+(i+1)+' / '+String(ids.length).padStart(2,'0'));
       assert.equal(await section.locator('.project-slide:not([inert])').count(),1);
       assert.equal(await section.locator('.project-slide:not([inert])').getAttribute('data-project'),id);
       assert(Math.abs((await stage.boundingBox()).y)<2);

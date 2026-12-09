@@ -32,7 +32,7 @@ try{
   check('Context cursor appears over interactive target',await page.locator('.cursor-label').evaluate(el=>el.classList.contains('active')));
   await page.evaluate(()=>scrollBy({top:100,behavior:'instant'}));await page.waitForTimeout(100);
   check('Context cursor clears on scroll',await page.locator('.cursor-label').evaluate(el=>!el.classList.contains('active')));
-  for(const name of ['ToolShare','FTMBALL','LinkUp']){
+  for(const name of ['ToolShare','FTMBALL','LinkUp','AETHERION']){
     await selectProject(page,name.toLowerCase());
     const trigger=page.getByRole('button',{name:`View ${name} project details`,exact:true});
     await trigger.click();
@@ -117,7 +117,7 @@ try{
   check('Early intro dismissal produces no exception',errors.length===0);
   const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
   const plain=await noJs.newPage();await plain.goto('http://127.0.0.1:4173');
-  check('Content readable with JavaScript disabled',(await plain.locator('#development .project h3').allTextContents()).join(',')==='ToolShare,FTMBALL,LinkUp,FactoryPulse,FactoryFlow'&&await plain.locator('.three-fallback').isVisible());await noJs.close();
+  check('Content readable with JavaScript disabled',(await plain.locator('#development .project h3').allTextContents()).join(',')==='ToolShare,FTMBALL,LinkUp,FactoryPulse,FactoryFlow,AETHERION'&&await plain.locator('.three-fallback').isVisible());await noJs.close();
   check('Correct GitHub URL',await page.locator('.socials a[href="https://github.com/aymaneloussal"]').count()===1);
   check('Correct Instagram URL',await page.locator('.socials a[href="https://www.instagram.com/eeymee_en/"]').count()===1);
   check('All mail links use supplied address',await page.locator('a[href^="mailto:"]').evaluateAll(links=>links.every(a=>a.href.startsWith('mailto:aymanloussal552@gmail.com'))));

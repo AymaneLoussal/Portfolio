@@ -220,6 +220,46 @@ window.portfolioContent = {
         learned: "API integration and role-based interfaces.",
       },
     },
+    {
+      "id": "aetherion",
+      "name": "AETHERION",
+      "heading": "Fantasy Trading Card Game",
+      "category": "First JavaScript project",
+      "description": "My first JavaScript project — a fantasy card game with a marketplace, collection and tactical battles.",
+      "stack": [
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "LocalStorage"
+      ],
+      "overview": "AETHERION was the first project I worked on with JavaScript. I started by building a fantasy card collection and battle game, then revisited it to improve the interface and game mechanics.",
+      "context": "My introduction to building interactive applications with vanilla JavaScript.",
+      "architecture": "HTML and CSS render the interface; JavaScript handles card interactions, market actions and battle state; LocalStorage persists the collection.",
+      "focus": "Card collection · Marketplace · Turn-based combat · DOM interactions",
+      "diagram": [
+        "HTML / CSS",
+        "JavaScript",
+        "LocalStorage"
+      ],
+      "note": "Illustrated project cover, not a gameplay screenshot. The latest tactical combat and animation upgrade is in a separate pull request.",
+      "repository": "https://github.com/AymaneLoussal/AETHERION",
+      "liveDemo": "",
+      "screenshots": [
+        {
+          "src": "assets/aetherion/cover.svg",
+          "title": "AETHERION cover illustration",
+          "showcase": "Project cover",
+          "alt": "Illustrated AETHERION fantasy card game cover with gold card silhouettes",
+          "width": 1440,
+          "height": 1000
+        }
+      ],
+      "caseStudy": {
+        "problem": "Learning to build an interactive game from scratch.",
+        "built": "Card market, collection, and turn-based battles.",
+        "learned": "JavaScript fundamentals, DOM events, game state and LocalStorage."
+      }
+    },
   ],
   gallery: [
     {

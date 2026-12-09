@@ -29,8 +29,8 @@ try {
     assert.equal(await page.locator('#sound-toggle-btn').getAttribute('aria-pressed'),'false');
     const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
     assert.equal(await page.title(),person.name+' | '+person.jobTitle);
-    assert.equal(await page.locator('.project-slide .mini-case').count(),5);
-    assert.equal(await page.locator('.project-slide .mini-case dd').count(),15);
+    assert.equal(await page.locator('.project-slide .mini-case').count(),6);
+    assert.equal(await page.locator('.project-slide .mini-case dd').count(),18);
     const missing = await page.evaluate(() => [...document.links].filter(a =>
       !a.getAttribute('href') || (a.hash && a.origin === location.origin && !document.getElementById(a.hash.slice(1)))
     ).map(a => a.outerHTML));
