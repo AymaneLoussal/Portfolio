@@ -243,7 +243,7 @@ window.portfolioContent = {
       ],
       "note": "Illustrated project cover, not a gameplay screenshot. The latest tactical combat and animation upgrade is in a separate pull request.",
       "repository": "https://github.com/AymaneLoussal/AETHERION",
-      "liveDemo": "",
+      "liveDemo": "https://aetherion-mauve.vercel.app",
       "screenshots": [
         {
           "src": "assets/aetherion/cover.svg",
