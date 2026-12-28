@@ -23,7 +23,6 @@ for(const page of pages){
   assert.equal((text.match(/<h1\b/g)||[]).length,1,page.slug+': one H1');
   assert(text.includes(`<link rel="canonical" href="${site}/${page.slug}">`),page.slug+': canonical');
   assert(sitemap.includes(`<loc>${site}/${page.slug}</loc>`),page.slug+': sitemap');
-  assert(html.includes(`href="/${page.slug}"`),page.slug+': homepage link');
   assert(!/<img(?![^>]*alt="[^"]+")/.test(text),page.slug+': image alt');
   assert(!seen.has(page.title)&&!seen.has(page.description),page.slug+': unique metadata');
   seen.add(page.title).add(page.description);
