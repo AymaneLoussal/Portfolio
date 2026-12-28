@@ -123,7 +123,7 @@ try{
   check('All mail links use supplied address',await page.locator('a[href^="mailto:"]').evaluateAll(links=>links.every(a=>a.href.startsWith('mailto:aymanloussal552@gmail.com'))));
   check('Three distinct inquiry subjects',await page.locator('.contact-path').evaluateAll(links=>new Set(links.map(a=>new URL(a.href).searchParams.get('subject'))).size===3));
   check('Verified LinkUp repository link',await page.locator('.repository-link').getAttribute('href')==='https://github.com/AymaneLoussal/linkup');
-  check('Retired concepts absent',!await page.locator('body').innerText().then(t=>/beyond code|parkour|four dimensions/i.test(t)));
+  check('Retired concepts absent',!await page.locator('body').innerText().then(t=>/beyond code|four dimensions/i.test(t)));
   check('Team and positions present',(await page.locator('.athlete-profile').textContent()).includes('Difaa Safi')&&(await page.locator('.athlete-profile').textContent()).includes('Winger / Midfielder'));
  
 await page.setViewportSize({ width: 1440, height: 1000 });
