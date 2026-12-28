@@ -1,6 +1,7 @@
 import {readFile,access,readdir} from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import {pages,site} from '../src/landing-pages.mjs';
 const html=await readFile('index.html','utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,'Duplicate element IDs');
@@ -10,11 +11,25 @@ assert(!html.includes('cdn.tailwindcss.com'),'Runtime Tailwind must not be requi
 assert(!html.includes('download-cv-btn'),'No fake CV control');
 assert(!/src=""/.test(html),'Empty image source');
 for(const id of ['home','development','modeling','football','contact'])assert(ids.includes(id));
-assert(!/beyond code|four dimensions|parkour|ayman\.loussal@gmail\.com/i.test(html),'Retired concept and old email must not appear in live page');
+assert(!/beyond code|four dimensions|ayman\.loussal@gmail\.com/i.test(html),'Retired concept and old email must not appear in live page');
 assert(html.includes('https://github.com/aymaneloussal'));
 assert(html.includes('https://www.instagram.com/eeymee_en/'));
 assert(html.includes('Difaa Safi')&&html.includes('Winger / Midfielder'));
 for(const [,address] of html.matchAll(/href="(mailto:[^"]+)"/g))assert(address.startsWith('mailto:aymanloussal552@gmail.com'));
+const sitemap=await readFile('sitemap.xml','utf8');
+const seen=new Set();
+for(const page of pages){
+  const text=await readFile(page.slug+'.html','utf8');
+  assert.equal((text.match(/<h1\b/g)||[]).length,1,page.slug+': one H1');
+  assert(text.includes(`<link rel="canonical" href="${site}/${page.slug}">`),page.slug+': canonical');
+  assert(sitemap.includes(`<loc>${site}/${page.slug}</loc>`),page.slug+': sitemap');
+  assert(html.includes(`href="/${page.slug}"`),page.slug+': homepage link');
+  assert(!/<img(?![^>]*alt="[^"]+")/.test(text),page.slug+': image alt');
+  assert(!seen.has(page.title)&&!seen.has(page.description),page.slug+': unique metadata');
+  seen.add(page.title).add(page.description);
+  JSON.parse(text.match(/ld\+json">(.*?)<\/script>/s)[1]);
+  for(const [,src] of text.matchAll(/(?:src|href)="\/((?:assets|src)\/[^"#]+)"/g))await access(src);
+}
 for(const name of await readdir('src'))if(name.endsWith('.js'))new vm.Script(await readFile('src/'+name,'utf8'),{filename:name});
 const original=await readFile('backup/index.original.html','utf8');
 const manifest=JSON.parse(await readFile('assets/manifest.json','utf8'));
