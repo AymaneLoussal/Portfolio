@@ -47,9 +47,9 @@
   intro.setAttribute('role','dialog');
   intro.setAttribute('aria-modal','true');
   intro.setAttribute('aria-label','Enter portfolio');
-  // The runway film is the entrance. Load it while the visitor is still on the gate.
+  // The film (runway, then football) is the entrance. Load it while the visitor is still on the gate.
   let seen = false;
-  try { seen = sessionStorage.getItem('portfolio-film-v8-intro') === 'seen'; } catch {}
+  try { seen = sessionStorage.getItem('portfolio-film-v9-intro') === 'seen'; } catch {}
   const mobile = matchMedia('(max-width:767px) and (orientation:portrait)').matches;
   const file = 'assets/film/entrance';
   const film = document.createElement('video');
@@ -81,14 +81,16 @@
     film.addEventListener('playing',()=>{
       if(running) return;
       running=true; clearTimeout(stalled);
-      try { sessionStorage.setItem('portfolio-film-v8-intro','seen'); } catch {}
+      try { sessionStorage.setItem('portfolio-film-v9-intro','seen'); } catch {}
       later(()=>scramble(q('[data-first]'),'AYMANE',800),900);
       later(()=>scramble(q('[data-last]'),'LOUSSAL',900),1500);
       cue(q('.film-name'),[{opacity:1},{opacity:0,transform:'translateY(-18px)'}],450,3700);
-      cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],600,5300);
-      cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],600,5750);
+      cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],600,15900);
+      cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],600,16450);
       // One footstep click per landing foot.
       for(const t of [.21,.75,1.29,1.83,2.38,2.92,3.46,4.04,4.67,5.46]) later(()=>window.portfolioSound?.play('tick'),t*1000);
+      // One tap per ball touch: ground, feet, knee, head, sole. Film frame f of the football scene is at 7.33 + (f-2)/24.
+      for(const f of [38,52,67,82,97,112,126,144,162,178,205,216,228]) later(()=>window.portfolioSound?.play('tick'),(7.333+(f-2)/24)*1000);
     },options);
     film.addEventListener('ended',()=>later(()=>fade(700),500),options);
     film.play().catch(()=>fade(250));
