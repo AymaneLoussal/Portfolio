@@ -27,6 +27,31 @@
   const nodes=frequencies.map((f,i)=>{const o=ctx.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;o.connect(filter);o.start();return o;});
   gain.gain.value=0;gain.gain.linearRampToValueAtTime(.022,ctx.currentTime+1);ambience.push({gain,nodes});
  }
+ // Character effects: short synthesized noises, no audio files.
+ function noise(now,duration,type,from,to,q,level,attack=.004){
+  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=buffer;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(from,now);f.frequency.exponentialRampToValueAtTime(to,now+duration);
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(level,now+attack);g.gain.exponentialRampToValueAtTime(.0001,now+duration);n.connect(f);f.connect(g);g.connect(master);n.start(now);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect();};
+ }
+ function tone(now,duration,type,from,to,level){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,now);o.frequency.exponentialRampToValueAtTime(to,now+duration);g.gain.setValueAtTime(level,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(master);o.start(now);o.stop(now+duration);o.onended=()=>{o.disconnect();g.disconnect();};
+ }
+ const effects={
+  step:t=>{noise(t,.05,'bandpass',1900+Math.random()*500,900,1.2,.34);tone(t,.045,'triangle',230,120,.16);},
+  bricks:t=>{for(let i=0;i<5;i++){const at=t+i*.022+Math.random()*.014;noise(at,.03,'bandpass',2600+Math.random()*2600,2200,3,.55);tone(at,.025,'square',900+Math.random()*900,500,.035);}},
+  whoosh:t=>noise(t,.42,'bandpass',260,2100,.9,.85,.2),
+  land:t=>{tone(t,.2,'sine',150,46,.85);noise(t,.11,'lowpass',900,200,.7,.6);noise(t+.03,.04,'bandpass',3000,2200,2,.3);},
+  touch:t=>{tone(t,.11,'sine',190,75,.42);noise(t,.05,'bandpass',1000,600,.8,.26);}
+ };
+ function effect(kind){if(enabled&&ctx&&ctx.state==='running'&&!document.hidden&&!videoPaused)effects[kind]?.(ctx.currentTime);}
+ // Browsers allow sound only after a click, tap or key press, so the first one switches it on.
+ function unlock(event){
+  if(event.type==='keydown'&&['Tab','Escape','Shift','Control','Alt','Meta'].includes(event.key))return;
+  document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);
+  if(!entered&&!event.target.closest?.('#sound-toggle-btn')){entered=true;if(!muted())setEnabled(true);}
+ }
+ document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
  function play(kind='click'){
   if(!enabled||!ctx||ctx.state!=='running'||document.hidden||videoPaused)return;
   const now=ctx.currentTime,gain=ctx.createGain();gain.connect(master);
@@ -57,7 +82,7 @@
   }
  }
  async function setEnabled(value){
-  const token=++generation;enabled=value;sync();
+  const token=++generation;enabled=value;sync();document.dispatchEvent(new CustomEvent('portfolio:sound',{detail:value}));
   if(!value){if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);stopAmbience(.02);ctx.suspend().catch(()=>{});}return;}
   try{init();await ctx.resume();if(token!==generation||!enabled)return;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.2,ctx.currentTime+.5);startAmbience();}
   catch{if(token===generation){enabled=false;sync();}}
@@ -65,12 +90,12 @@
  function enter(){entered=true;if(!muted())setEnabled(true).then(()=>play('click'));}
  button.addEventListener('click',()=>{entered=true;persist(enabled);setEnabled(!enabled);});
  document.addEventListener('portfolio:world',e=>{world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play(world==='football'?'ball':'world');}});
- document.addEventListener('click',e=>{const control=e.target.closest?.('a,button');if(control&&!control.closest('#sound-toggle-btn,#portfolio-enter'))play(control.closest('#football')?'ball':'click');});
+ document.addEventListener('click',e=>{const control=e.target.closest?.('a,button');if(control&&!control.closest('#sound-toggle-btn,#guide'))play(control.closest('#football')?'ball':'click');});
  function pause(){if(ctx){stopAmbience(.02);ctx.suspend().catch(()=>{});}}
  function resume(){if(entered&&enabled&&!document.hidden&&!videoPaused)setEnabled(true);}
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
  function syncVideos(){videoPaused=[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0);if(videoPaused)pause();else resume();}
  for(const event of ['play','pause','ended','volumechange'])document.addEventListener(event,e=>{if(e.target.tagName==='VIDEO')syncVideos();},true);
  addEventListener('pagehide',pause);addEventListener('pageshow',resume);
- window.portfolioSound={play,enter};sync();
+ window.portfolioSound={play,enter,effect,on:()=>enabled&&!document.hidden};sync();
 })();

@@ -422,3 +422,6 @@ picture{display:contents}
 @media(max-width:760px){.guide{width:156px;height:156px}.guide-hide{left:9%}.guide-bubble{max-width:160px;font-size:10px}}
 @media(hover:none){.guide-hide{opacity:.75;width:32px;height:32px}}
 @media print{.guide,.guide-show{display:none}}
+@keyframes guide-talk{50%{transform:translateY(-2.5px)}}
+.guide.is-talking canvas{animation:guide-talk .26s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.guide.is-talking canvas{animation:none}}

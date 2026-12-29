@@ -364,5 +364,9 @@ window.portfolioTranslations = {
   "Ask the guide for a trick": "Demander une figure au guide",
   "Hide the guide": "Masquer le guide",
   "Show guide": "Afficher le guide",
-  "TRICK": "FIGURE"
+  "TRICK": "FIGURE",
+  "Hey, I’m Aymane. Welcome!": "Bonjour, moi c’est Aymane. Bienvenue !",
+  "Watch this!": "Regardez ça !",
+  "How do I look?": "Alors, le costume ?",
+  "Eyes on the ball!": "Ne quittez pas le ballon des yeux !"
 };

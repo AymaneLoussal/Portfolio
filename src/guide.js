@@ -11,10 +11,15 @@
   const gates=['editorial','stadium','reconnect'].map(name=>document.querySelector('[data-transition="'+name+'"]'));
   const outfits=['dev','suit','kit','dev'];
   const lines=['Scroll, I’ll walk with you.','Time for the runway.','Now, football.','Let’s build something.'];
+  // What he says when he is clicked: [hoodie wave, hoodie flip, suit, kit].
+  const replies={dev_wave:'Hey, I’m Aymane. Welcome!',dev_flip:'Watch this!',suit_spin:'How do I look?',kit_trick:'Eyes on the ball!'};
+  // Sound effects on exact frames of each clip.
+  const cues={dev_walk:{0:'step',6:'step'},suit_walk:{0:'step',6:'step'},suit_dev:{2:'whoosh',4:'bricks',7:'bricks',10:'bricks',13:'bricks'},suit_kit:{2:'whoosh',4:'bricks',7:'bricks',10:'bricks',13:'bricks',16:'touch',23:'touch'},suit_spin:{2:'whoosh',15:'step'},
+    kit_dev:{1:'touch',16:'whoosh',18:'bricks',20:'bricks',22:'bricks',26:'land'},dev_flip:{10:'whoosh',20:'land'},kit_trick:{1:'touch',3:'whoosh',14:'touch'},kit_juggle:{0:'touch',7:'touch'}};
   const needs=[['dev_turn','dev_walk','dev_wave','dev_flip','suit_dev'],['suit_turn','suit_walk','suit_spin','suit_dev','suit_kit'],['kit_juggle','kit_trick','suit_kit','kit_dev'],['dev_turn','dev_walk','dev_wave','dev_flip','kit_dev']];
   const step=(from,to)=>({'0>1':['suit_dev',true],'1>0':['suit_dev',false],'1>2':['suit_kit',false],'2>1':['suit_kit',true],'2>3':['kit_dev',false],'3>2':['kit_dev',true]})[from+'>'+to];
   const sheets={},spoken=new Set();
-  let act=0,goal=0,pose='front',back=false,queue=[],now=null,clock=0,last=0,raf=0,shown=false,off=false,started=false;
+  let act=0,goal=0,pose='front',back=false,wish=false,queue=[],now=null,clock=0,last=0,raf=0,shown=false,off=false,started=false;
   let y=scrollY,travel=0,walked=0,moved=0,loop=0,trick=0,bubbleTimer=0,drawn='';
   try{off=localStorage.getItem('portfolio-guide')==='hidden';}catch{}
 
@@ -28,6 +33,7 @@
   function draw(name,index,flip){
     if(!ready(name)) return false;
     const key=name+index+flip;if(key===drawn) return true;drawn=key;
+    if(shown&&!reduced.matches&&cues[name]?.[index]) window.portfolioSound?.effect(cues[name][index]);
     const image=sheets[name].image,size=image.naturalWidth/COLS;
     if(canvas.width!==size){canvas.width=canvas.height=size;}
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,size,size);if(flip)ctx.setTransform(-1,0,0,1,size,0);
@@ -49,9 +55,29 @@
     if(outfit()==='suit') add('suit_turn',true,2.2); else add('dev_turn',false,2.2);
     pose='walk';
   }
+  // Spoken with the visitor's own system voice, in the language of the page.
+  const speech=window.speechSynthesis;
+  function voice(lang){
+    const list=speech.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang));
+    const male=/daniel|thomas|guy|ryan|david|mark|alex|aaron|arthur|henri|paul|claude|nicolas|google uk english male|\bmale\b/i;
+    return list.find(v=>male.test(v.name)&&/natural|online|premium|enhanced/i.test(v.name))||list.find(v=>male.test(v.name))||list.find(v=>v.default)||list[0];
+  }
+  function hush(){speech?.cancel();root.classList.remove('is-talking');}
+  function speak(text){
+    if(!speech||!window.SpeechSynthesisUtterance||!window.portfolioSound?.on()) return;
+    hush();
+    const lang=document.documentElement.lang==='fr'?'fr':'en',line=new SpeechSynthesisUtterance(text),chosen=voice(lang);
+    line.lang=lang==='fr'?'fr-FR':'en-US';if(chosen){line.voice=chosen;line.lang=chosen.lang;}
+    line.pitch=1.12;line.rate=1.04;line.volume=.95;
+    line.onstart=()=>root.classList.add('is-talking');line.onend=line.onerror=()=>root.classList.remove('is-talking');
+    speech.speak(line);
+  }
+  function talk(line){
+    const text=document.documentElement.lang==='fr'&&window.portfolioTranslations?.[line]||line;
+    bubble.textContent=text;bubble.classList.add('is-on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('is-on'),3200);speak(text);
+  }
   function say(index){
-    if(spoken.has(index)||!shown) return;spoken.add(index);
-    bubble.textContent=lines[index];bubble.classList.add('is-on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('is-on'),3200);
+    if(spoken.has(index)||!shown) return;spoken.add(index);talk(lines[index]);
   }
   function plan(){
     // Home and contact share an outfit, so a jump between them needs no costume change.
@@ -65,12 +91,12 @@
     raf=0;const dt=Math.min(.1,(time-last)/1000||0);last=time;
     if(off||document.hidden) return;
     plan();
+    if(wish&&!queue.length&&!now&&act===goal) perform();
     // Juggling finishes its cycle before anything else starts, so the ball never jumps.
     const juggling=!now&&outfit()==='kit'&&ready('kit_juggle')&&!reduced.matches;
     if(juggling){
       if(act===goal&&!queue.length) say(act);
       const before=Math.floor(loop);loop+=dt*FPS*(queue.length?1.8:1);const after=Math.floor(loop);
-      if(after!==before&&shown&&[0,7].includes(after%CLIPS.kit_juggle)) window.portfolioSound?.play('ball');
       if(!queue.length||Math.floor(after/CLIPS.kit_juggle)===Math.floor(before/CLIPS.kit_juggle)){rest();return again();}
       loop=0;
     }
@@ -100,7 +126,7 @@
   function place(){
     const height=innerHeight,width=innerWidth,cell=root.offsetWidth,hero=document.getElementById('home').getBoundingClientRect();
     const visible=!off&&started&&hero.bottom<height*.55;
-    if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{bubble.classList.remove('is-on');}}
+    if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{bubble.classList.remove('is-on');hush();}}
     aim(height);
     const from=hero.height*.6,to=document.documentElement.scrollHeight-height,progress=Math.max(0,Math.min(1,(scrollY-from)/(to-from)));
     const left=width*(small.matches?.72:.74),right=width-(small.matches?cell*.3:88+cell*.3);
@@ -117,14 +143,21 @@
     }
     wake();
   },{passive:true});
+  function perform(){
+    wish=false;
+    const name=outfit()==='kit'?'kit_trick':outfit()==='suit'?'suit_spin':trick%2?'dev_flip':'dev_wave';
+    if(!ready(name)) return;
+    if(outfit()==='dev') trick++;
+    turnFront(2);add(name);wake();
+    // The first click also switches the sound on, so give it a moment.
+    setTimeout(()=>{if(shown)talk(replies[name]);},120);
+  }
   actor.addEventListener('click',event=>{
     // A real link behind him always wins over a trick.
     const link=event.detail&&document.elementsFromPoint(event.clientX,event.clientY).map(node=>root.contains(node)?null:node.closest('main a[href],main button')).find(Boolean);
     if(link){event.stopPropagation();link.click();return;}
-    if(queue.length||now||reduced.matches) return;
-    const name=outfit()==='kit'?'kit_trick':outfit()==='suit'?'suit_spin':trick++%2?'dev_flip':'dev_wave';
-    if(!ready(name)) return;
-    turnFront(2);add(name);wake();
+    if(reduced.matches) return;
+    if(queue.length||now) wish=true; else perform();
   });
   function setOff(value){
     off=value;try{localStorage.setItem('portfolio-guide',value?'hidden':'shown');}catch{}
@@ -133,8 +166,12 @@
   hideButton.addEventListener('click',()=>{setOff(true);showButton.focus({preventScroll:true});});
   showButton.addEventListener('click',()=>{setOff(false);actor.focus({preventScroll:true});});
   showButton.hidden=!off;
+  speech?.getVoices();
+  document.addEventListener('portfolio:sound',event=>{if(!event.detail)hush();});
+  document.addEventListener('portfolio:language',hush);
+  addEventListener('pagehide',hush);
   addEventListener('resize',place,{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else wake();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;hush();}else wake();});
   // Artwork waits until the entrance film is over and the page has settled.
   const settle=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(begin,{timeout:1500});
   if(document.querySelector('.intro')) document.addEventListener('portfolio:intro-end',settle,{once:true}); else settle();
