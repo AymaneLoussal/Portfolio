@@ -43,9 +43,9 @@
     }
     tick();
   }
-  // The film is the entrance and starts by itself. Browsers only allow that without sound.
+  // The film (runway, football, backflip, desk) is the entrance and starts by itself. Browsers only allow that without sound.
   let seen = false;
-  try { seen = sessionStorage.getItem('portfolio-film-v10-intro') === 'seen'; } catch {}
+  try { seen = sessionStorage.getItem('portfolio-film-v11-intro') === 'seen'; } catch {}
   const wanted = !seen && !location.hash && !reduced.matches;
   if (!wanted) {
     intro.style.display = 'none';
@@ -79,12 +79,18 @@
     film.addEventListener('playing',()=>{
       if(running) return;
       running=true; clearTimeout(stalled);
-      try { sessionStorage.setItem('portfolio-film-v10-intro','seen'); } catch {}
+      try { sessionStorage.setItem('portfolio-film-v11-intro','seen'); } catch {}
       later(()=>scramble(q('[data-first]'),'AYMANE',800),900);
       later(()=>scramble(q('[data-last]'),'LOUSSAL',900),1500);
       cue(q('.film-name'),[{opacity:1},{opacity:0,transform:'translateY(-18px)'}],450,3700);
-      cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],600,15900);
-      cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],600,16450);
+    },options);
+    let lines = false;
+    film.addEventListener('timeupdate',()=>{
+      if (lines || film.currentTime < 21.5) return;
+      lines = true;
+      // Third outfit revealed: he stands in the hoodie, just before he turns to the desk.
+      cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)',offset:0},{opacity:1,transform:'none',offset:.22},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'none',offset:1}],2700);
+      cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)',offset:0},{opacity:1,transform:'none',offset:.25},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'none',offset:1}],2300,400);
     },options);
     film.addEventListener('ended',()=>later(()=>fade(700),500),options);
     film.play().catch(()=>fade(250));
