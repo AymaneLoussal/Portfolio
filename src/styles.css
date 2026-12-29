@@ -396,3 +396,29 @@ picture{display:contents}
 .film-line{font-size:9.4vw}
 .film-line--left{left:20px;top:calc(50% - 62.5vw - 10px)}.film-line--right{right:20px;top:calc(50% + 62.5vw + 10px)}
 }
+
+/* Hero coding scene, melting into the page. */
+.hero-composition{grid-template-columns:1fr 1.6fr 1.2fr}
+.hero-coding{max-width:340px;top:12px;transform:none;pointer-events:none}
+.hero-coding video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent),linear-gradient(transparent,#000 10%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent),linear-gradient(transparent,#000 10%,#000 86%,transparent);mask-composite:intersect}
+.hero-coding figcaption{margin-top:0;text-align:center}
+@media(max-width:1100px){.hero-composition{grid-template-columns:1fr 1.4fr 1.1fr}.hero-coding{max-width:260px}}
+@media(max-width:760px){.hero-composition{grid-template-columns:1fr 1.1fr}.hero-coding{width:100%;max-width:none;margin:0}}
+
+/* Scroll guide */
+.guide{position:fixed;left:0;bottom:0;z-index:34;width:300px;height:300px;transform:translate3d(var(--x,60vw),24px,0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s}
+.guide.is-on{opacity:1;visibility:visible;transform:translate3d(var(--x,60vw),0,0)}
+.guide:before{content:"";position:absolute;left:31%;right:31%;bottom:3.4%;height:4.2%;border-radius:50%;background:#000;opacity:.38;filter:blur(5px)}
+.guide canvas{position:absolute;inset:0;width:100%;height:100%}
+.guide-actor{position:absolute;left:32%;right:32%;bottom:4%;height:70%;padding:0;border:0;background:none;pointer-events:none;cursor:pointer}
+.guide.is-on .guide-actor,.guide.is-on .guide-hide{pointer-events:auto}
+.guide-actor:focus-visible{outline:2px solid #9db8ff;outline-offset:2px}
+.guide-hide{position:absolute;left:65%;bottom:62%;width:28px;height:28px;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#0b0e14d9;color:#eef1f7;font:16px/1 var(--sans);opacity:0;transition:opacity .2s;cursor:pointer}
+.guide:hover .guide-hide,.guide-hide:focus-visible{opacity:1}
+.guide-bubble{position:absolute;left:50%;bottom:77%;margin:0 0 0 var(--bubble,0);translate:-50% 6px;width:max-content;max-width:225px;padding:9px 12px;border-radius:10px;background:#eef1f7;color:#10141d;font-size:11px;line-height:1.35;text-align:center;box-shadow:0 6px 24px #0006;opacity:0;transition:opacity .3s,translate .3s}
+.guide-bubble:after{content:"";position:absolute;left:calc(50% - var(--bubble,0px));top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#eef1f7}
+.guide-bubble.is-on{opacity:1;translate:-50% 0}
+.guide-show{position:fixed;right:14px;bottom:14px;z-index:34;min-height:36px;padding:6px 12px;border:1px solid #ffffff40;background:#0b0e14d9;color:#eef1f7;font-size:11px;cursor:pointer}
+@media(max-width:760px){.guide{width:156px;height:156px}.guide-hide{left:9%}.guide-bubble{max-width:160px;font-size:10px}}
+@media(hover:none){.guide-hide{opacity:.75;width:32px;height:32px}}
+@media print{.guide,.guide-show{display:none}}

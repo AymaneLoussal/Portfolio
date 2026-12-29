@@ -353,5 +353,16 @@ window.portfolioTranslations = {
   "AETHERION cover illustration": "Illustration de couverture AETHERION",
   "Project cover": "Couverture du projet",
   "Enlarge AETHERION AETHERION cover illustration screenshot": "Agrandir l’illustration AETHERION",
-  "Illustrated AETHERION fantasy card game cover with gold card silhouettes": "Couverture illustrée du jeu AETHERION avec silhouettes de cartes dorées"
+  "Illustrated AETHERION fantasy card game cover with gold card silhouettes": "Couverture illustrée du jeu AETHERION avec silhouettes de cartes dorées",
+  "DEVELOPER MODE": "MODE DÉVELOPPEUR",
+  "SCROLL, I’LL FOLLOW ↓": "DÉFILEZ, JE VOUS SUIS ↓",
+  "Brick-built Aymane coding at his desk": "Aymane en briques, en train de coder à son bureau",
+  "Scroll, I’ll walk with you.": "Défilez, je marche avec vous.",
+  "Time for the runway.": "Place au défilé.",
+  "Now, football.": "Maintenant, le football.",
+  "Let’s build something.": "Construisons quelque chose.",
+  "Ask the guide for a trick": "Demander une figure au guide",
+  "Hide the guide": "Masquer le guide",
+  "Show guide": "Afficher le guide",
+  "TRICK": "FIGURE"
 };
