@@ -441,5 +441,14 @@ window.portfolioTranslations = {
   "in my toolbox": "dans ma boîte à outils",
   "{p} is built with {list}.": "{p} est construit avec {list}.",
   "Every building is a technology. The more projects use it, the taller it is.": "Chaque immeuble est une technologie. Plus il est haut, plus de projets l’utilisent.",
-  "7 technologies": "7 technologies"
+  "7 technologies": "7 technologies",
+  "At a glance": "En bref",
+  "Looking for": "Recherche",
+  "A junior role or an internship": "Un poste junior ou un stage",
+  "Based in": "Ville",
+  "Training": "Formation",
+  "Languages": "Langues",
+  "Arabic, English, French": "Arabe, anglais, français",
+  "Save my contact": "Enregistrer mon contact",
+  "Want to keep my contact? Click, it goes in your phone.": "Vous voulez garder mon contact ? Cliquez, il va dans votre téléphone."
 };

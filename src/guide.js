@@ -110,6 +110,7 @@
   function invitation(el){
     const href=el.getAttribute('href')||'';
     if(el.dataset.guide==='print') return 'Want it on paper? Click, I’ll print it.';
+    if(el.matches('[data-save-contact]')) return 'Want to keep my contact? Click, it goes in your phone.';
     if(el.matches('[data-cv-download],[data-cv-preview],.hero-cv')) return 'Want my CV? Click, it’s yours.';
     if(/github\.com/.test(href)) return 'Curious about the code? Click, it’s all there.';
     if(/^mailto:|wa\.me|linkedin|instagram/.test(href)) return 'A project in mind? Click, write to me.';

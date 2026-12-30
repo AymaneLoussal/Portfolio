@@ -3,8 +3,6 @@ import gsap from 'gsap';
 export function setupCV() {
   const section = document.querySelector('#cv');
   const dialog = document.querySelector('.cv-dialog');
-  const paper = section.querySelector('.paper');
-  const image = paper.querySelector('img');
   const download = section.querySelector('.back [download]');
   const buttons = section.querySelectorAll('[data-lang]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,35 +10,19 @@ export function setupCV() {
   const controller = new AbortController();
   const options = {signal:controller.signal};
   let language = 'en';
-  let opener, previous, transition;
-  function finish() {
-    transition?.kill();
-    previous?.remove();
-    gsap.set(image,{clearProps:'transform,opacity'});
-  }
+  let opener;
   function select(lang) {
     if (lang === language) return;
-    finish();
     language = lang;
     const french = lang === 'fr';
-    const name = french ? 'French' : 'English';
     const code = lang.toUpperCase();
     const base = 'assets/cv/cv-' + lang;
-    if (!reduced.matches) {
-      previous = image.cloneNode();
-      previous.alt = '';
-      previous.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none';
-      paper.append(previous);
-    }
-    image.src = base + '.webp';
-    image.alt = 'First page of the ' + name + ' CV';
-    paper.setAttribute('aria-label','Preview ' + name + ' CV');
     section.querySelector('.file-actions .mono').textContent = french ? 'Français · PDF · 256 KiB' : 'English · PDF · 68 KiB';
     for (const link of document.querySelectorAll('[data-cv-preview],[data-cv-native],[data-cv-download]')) {
       link.href = base + (link.hasAttribute('data-cv-preview') ? '.webp' : '.pdf');
       if (link.hasAttribute('download')) link.download = 'Aymane-Loussal-CV-' + code + '.pdf';
     }
-    const labels = french ? {flip:'Retourner ↻',role:'Développeur Full-Stack JavaScript',title:'Mon CV, une page',download:'Télécharger le CV (FR)'} : {flip:'Click to flip ↻',role:'Full-Stack JavaScript Developer',title:'My CV, one page',download:'Download CV (EN)'};
+    const labels = french ? {flip:'Retourner ↻',role:'Développeur Full-Stack JavaScript'} : {flip:'Click to flip ↻',role:'Full-Stack JavaScript Developer'};
     section.querySelectorAll('[data-copy]').forEach(el => {
       el.textContent = labels[el.dataset.copy];
       el.lang = lang;
@@ -49,11 +31,6 @@ export function setupCV() {
     front.setAttribute('aria-label', french ? 'Retourner la carte' : 'Flip identity card');
     dialog.querySelector('[data-cv-code]').textContent = code;
     buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
-    if (!reduced.matches) {
-      transition = gsap.timeline({onComplete:finish})
-        .to(previous,{opacity:0,x:-8,rotation:-2,duration:.22},0)
-        .fromTo(image,{opacity:.1,y:8,rotation:2},{opacity:1,y:0,rotation:0,duration:.34},0);
-    }
   }
   buttons.forEach(btn => btn.addEventListener('click',()=>window.portfolioLanguage.set(btn.dataset.lang),options));
   document.addEventListener('portfolio:language', e => select(e.detail), options);
@@ -124,9 +101,8 @@ export function setupCV() {
     opener?.focus({preventScroll:true});
   },options);
   function reset() {
-    finish();
-    gsap.killTweensOf([paper,download,dialog]);
-    gsap.set([paper,download,dialog],{clearProps:'transform,opacity'});
+    gsap.killTweensOf([download,dialog]);
+    gsap.set([download,dialog],{clearProps:'transform,opacity'});
   }
   reduced.addEventListener('change',reset,options);
   window.addEventListener('pagehide',e=>{

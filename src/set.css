@@ -179,3 +179,8 @@ footer.mono{font-size:14px!important;color:var(--muted)}
 @media(max-width:560px){.cv-printer canvas{height:460px}}
 @media print{.cv-printer{display:none}}
 .cv-desk.has-printer~.file-actions [data-cv-download]{display:none}
+
+/* Back of the identity card: the essentials, and a contact file. */
+.cv-showcase .back{justify-content:space-between;align-items:stretch;padding:26px 24px 24px}.cv-showcase .back strong{font-size:26px;letter-spacing:-.03em}
+.facts{display:grid;gap:13px;margin:0}.facts dt{color:var(--muted);font-size:13px;line-height:1.3}.facts dd{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.3}
+.cv-showcase .back .dl{min-height:50px;padding:0 18px}
