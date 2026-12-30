@@ -1,0 +1,157 @@
+/* The page is the film set: the same brick wall, light strips and moulded plastic. */
+:root{--bg:#0b0c10;--text:#f6f1e8;--muted:#c3beb5;--line:#ffffff1f;--accent:#58d3df;--strip:#fff0d8;--glow:0 0 5px #ffdca8,0 0 18px #ff9f4a99,0 0 46px #ff8a2a40;
+ --plate:linear-gradient(178deg,#262930 0%,#1a1c21 46%,#131418 100%);
+ --edge:inset 0 1px 0 #ffffff3d,inset 1px 0 0 #ffffff14,inset -1px 0 0 #00000059,inset 0 -3px 1px #00000073,0 1px 0 #000,0 14px 26px -8px #000000b3,0 40px 60px -30px #000}
+body{background:#0b0c10}
+.set{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b0c10}
+.set i{position:absolute;inset:0;background:center bottom/cover no-repeat;opacity:0;transition:opacity 1.4s ease}
+.set-home{background-image:url(../assets/set/home.webp)!important}.set-modeling{background-image:url(../assets/set/modeling.webp)!important}.set-football{background-image:url(../assets/set/football.webp)!important}
+body:not([data-set]) .set-home,[data-set=home] .set-home,[data-set=modeling] .set-modeling,[data-set=football] .set-football{opacity:1}
+/* Dimmed house lights, so words always read; the floor stays lit for him. */
+.set:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#08090da6 0%,#08090d80 50%,#08090d66 80%,#08090d30 90%,#08090d59 100%)}
+body>main,body>footer{position:relative;z-index:1}
+@media(max-width:767px) and (orientation:portrait){.set-home{background-image:url(../assets/set/home-m.webp)!important}.set-modeling{background-image:url(../assets/set/modeling-m.webp)!important}.set-football{background-image:url(../assets/set/football-m.webp)!important}}
+
+/* Worlds stand in front of the wall. Each keeps one signature brick colour. */
+.development,.modeling,.football,.contact,.hero{background:none}
+.modeling{--bg:#0b0c10;--text:#f8f1e6;--muted:#d2c6b5;--line:#ffffff1f;--accent:#ffc987;color-scheme:dark}
+.football{--bg:#0b0c10;--text:#f4f5ec;--muted:#c5cfc8;--line:#ffffff1f;--accent:#ffd23f}
+.hero-grid,.stadium-lights,.transition-lines,.transition-orbit,.transition-stage:before,.transition-stage:after{display:none!important}
+h1,h2,h3{letter-spacing:-.04em}h2{font-weight:650;text-shadow:0 3px 30px #0009}
+h2 em,.gallery-statement em,.modeling-booking em,.position-copy em,.contact h2 em,.transition-stage em{font-family:var(--sans);font-style:normal;font-weight:650;letter-spacing:-.04em;color:var(--accent)}
+.football-heading h2>span{-webkit-text-stroke:0;color:var(--accent)}
+.contact{--accent:#ffd23f}
+.section-top,.project-top,.mono,.eyebrow,.stack li,footer.mono{font-family:var(--sans);letter-spacing:0}
+.section-top,.project-top,.eyebrow,.world-outro>.mono,.gallery-statement .mono,.modeling-booking .mono,.athlete-profile>.mono,.position-copy>.mono,.toolkit .mono,.contact-path .mono{font-size:14px!important;text-transform:none}
+body p,.text-link,.hero-intent .text-link{font-size:max(15px,1em)}
+
+/* A real light strip instead of every hairline. */
+.section-top,.world-outro{border-top:0;position:relative;padding-top:26px}
+.section-top:before,footer:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:2px;background:var(--strip);box-shadow:var(--glow)}
+footer{position:relative;border-top:0;padding-top:30px}
+
+/* Moulded plastic plates. */
+.hero-gateways>a,.contact-path,.toolkit,.experience,.athlete-profile,.pitch,.position-copy,.turn-enabled .project-slide,.modeling-booking,.portrait-panel,.email,dialog:not(#lightbox){background:var(--plate);border:0!important;border-radius:8px;box-shadow:var(--edge)}
+.site-header{background:linear-gradient(180deg,#24272de8,#131418f2);border-bottom:0;box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #000,0 14px 30px #0009;z-index:40}
+.site-header:after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--strip);box-shadow:var(--glow);opacity:.9}
+.desktop-nav{font-size:14px;gap:30px}.desktop-nav a{color:#d0cbc2}
+.desktop-nav a[aria-current]{color:#fff;text-shadow:0 0 14px #ffb76b}
+.brand-mark>span{color:#ffd23f}.brand>span:last-child{font:600 11px/1.3 var(--sans);letter-spacing:.04em}
+#sound-toggle-btn,.site-languages{font:500 13px var(--sans)}.sound-icon{color:#ffd23f}
+.reading-progress{background:var(--strip)!important;box-shadow:var(--glow)}
+
+/* Bricks to press. */
+.brick-button,.button,.hero-intent .button.hero-cv,.cv-showcase .dl{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border:0;border-radius:6px;color:#231a02;font:700 15px/1 var(--sans);cursor:pointer;
+ background:linear-gradient(178deg,#ffd958 0%,#f7bd1c 52%,#e8a70c 100%);box-shadow:inset 0 2px 1px #fff3c2,inset 2px 0 1px #ffe89570,inset 0 -5px 2px #a86f0099,0 2px 0 #7b5200,0 16px 26px -8px #000000b8;transition:translate .12s,box-shadow .12s,filter .2s}
+.button:hover,.brick-button:hover,.hero-intent .button.hero-cv:hover,.cv-showcase .dl:hover{filter:brightness(1.07);background:linear-gradient(178deg,#ffd958 0%,#f7bd1c 52%,#e8a70c 100%);color:#231a02}
+.button:active,.brick-button:active,.cv-showcase .dl:active{translate:0 3px;box-shadow:inset 0 2px 1px #fff3c2,inset 0 -2px 1px #a86f0099,0 0 0 #7b5200,0 6px 12px -4px #000}
+.button:focus-visible,.brick-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.project-open{color:var(--text);font-weight:600;font-size:15px}
+.stack li{background:linear-gradient(180deg,#363a43,#25282f);border:0;border-radius:4px;color:#eee9df;font-size:13px;padding:7px 11px;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 0 #0007,0 3px 6px #0006}
+
+/* Home: he works at his desk, live. */
+.hero{padding-top:34px}
+.hero-kicker{font:500 14px var(--sans);color:var(--muted)}.hero-kicker i{background:#ffd23f;box-shadow:0 0 10px #ffb93a}
+.name-mark{border-color:#ffd23f}.name-mark:after{background:#ffd23f}.name-pause{font:13px var(--sans)}
+.hero-composition{grid-template-columns:minmax(260px,.72fr) minmax(0,1.6fr);min-height:0;gap:0;align-items:center;margin-top:6px}
+.hero-intent{position:relative;z-index:2}.hero-intent .hero-cv{display:inline-flex!important;margin:14px 26px 0 0!important;vertical-align:middle}.hero-intent .text-link{margin-top:14px;vertical-align:middle}.hero-intent>p{font-size:clamp(34px,3.6vw,56px);font-weight:600;line-height:1.08}.hero-intent em{font:inherit;color:#ffc987}
+.hero-intent>.mono{font:500 14px/1.5 var(--sans)}.hero-intent>.mono:not(.availability){color:var(--muted)}
+html[data-available] .hero-intent .availability{border:0;padding:8px 13px;border-radius:5px;color:#ffe9c4;background:var(--plate);box-shadow:var(--edge);font:500 14px/1.4 var(--sans)}
+.hero-desk{position:relative;height:clamp(420px,62vh,680px);margin:0 -60px 0 -90px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hero-desk.is-turning{cursor:grabbing}
+.hero-desk canvas,.hero-desk img{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent),linear-gradient(transparent,#000 13%,#000 84%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent),linear-gradient(transparent,#000 13%,#000 84%,transparent);mask-composite:intersect}
+.hero-desk img{left:50%;width:auto;aspect-ratio:4/5;translate:-50% 0;transition:opacity .6s}.hero-desk.is-live img{opacity:0}
+.hero-desk figcaption{position:absolute;left:50%;bottom:0;translate:-50% 0;font-size:14px;color:var(--muted);pointer-events:none}
+.hero-desk:not(.is-live) figcaption{visibility:hidden}
+
+/* Studs on top make these unmistakably bricks. */
+.hero-gateways{gap:20px;border:0;margin:34px 0 60px}
+.hero-gateways>a,.hero-gateways>a+a{padding:0;border:0!important;position:relative;overflow:visible;transition:translate .2s}
+.contact-path{overflow:visible}
+.hero-gateways>a:before,.contact-path:before{content:"";position:absolute;left:18px;right:18px;top:-9px;height:9px;background:repeating-linear-gradient(90deg,#0000 0 9px,#1b1d22 9px 11px,#4a4f5a 13px,#30343c 22px,#1f2126 38px,#131418 41px,#0000 41px 50px);border-radius:3px 3px 0 0;box-shadow:inset 0 1px 0 #0000}
+.hero-gateways>a:hover,.contact-path:hover{background:linear-gradient(178deg,#30343d,#1f2127 46%,#16181c);translate:0 -3px}
+.hero-gateways .world-spotlight{border:0!important;background:none!important;padding:22px 24px!important}
+.hero-gateways .mono{font:500 14px var(--sans)}.hero-gateways strong{font-size:29px;font-weight:650}.hero-gateways>a>span:last-child,.gateway-caption{font-size:15px!important;color:var(--muted)}
+.hero-gateways>a:nth-child(1) .mono{color:#58d3df}.hero-gateways>a:nth-child(2) .mono{color:#ffc987}.hero-gateways>a:nth-child(3) .mono{color:#ffd23f}
+
+/* Development */
+.dev-heading p{font-size:17px;max-width:44ch}.experience{padding:28px 32px 30px;margin-top:46px}.experience .mono{font-size:14px}
+.toolkit{padding:clamp(26px,3.4vw,52px);margin:28px 0 90px}.toolkit h3{font-size:clamp(40px,4.6vw,68px)}
+.tech-tabs{border-bottom:0}.tech-tabs button{border:0;border-radius:5px;padding:11px 15px;font-size:15px;font-weight:500}.tech-tabs button[aria-selected=true]{background:linear-gradient(180deg,#5fdbe7,#2ab1bf);color:#04191c;box-shadow:inset 0 1px 0 #d6fbff,inset 0 -3px 0 #0c6c76,0 6px 12px #0006}
+.tech-panel li{font-size:14px}
+.turn-enabled .project-slide{padding-inline:clamp(18px,3.4vw,54px)}
+.project-visual,.factory-preview{border:0!important;border-radius:10px;background:linear-gradient(170deg,#0a0b0e,#17191e)!important;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 2px 5px #000,0 1px 0 #ffffff30,0 26px 44px -18px #000;padding:14px!important}
+.factory-preview img{border-radius:4px;box-shadow:0 0 34px #9fdcff1f!important}
+.project-copy h3{font-weight:650}.project-copy>p{font-size:16px}.mini-case{font-size:14px}
+.project-segments::after{height:3px;background:var(--strip);box-shadow:var(--glow)}
+.repository-link{font-size:14px}
+
+/* Between worlds the light changes on the wall itself. */
+.world-transition{background:none!important;color:var(--text)!important;height:78svh;min-height:480px}
+.transition-stage{height:56svh;min-height:400px;background:none}
+.transition-stage>.mono{font-size:15px}.transition-stage>p{font-weight:650;letter-spacing:-.04em;text-shadow:0 4px 40px #000}
+.transition-editorial img{border:9px solid #f3ede2;box-shadow:0 30px 50px -12px #000,0 4px 8px #0009;filter:none}
+
+/* Modeling: framed prints on the lit wall. */
+.editorial-heading h2{text-shadow:0 4px 50px #000c}.editorial-heading>div{font-size:16px}
+.editorial-card{box-shadow:0 34px 50px -16px #000,0 6px 12px #000a!important}
+.photo-expand{background:#f3ede2;color:#221c12}
+.portrait-panel{padding:20px 26px!important;margin-top:26px}.portrait-controls button{color:var(--text)}
+.gallery-statement{border:0;padding:110px 0 90px}.gallery-statement>p{font-weight:650;letter-spacing:-.045em}
+.modeling-booking{padding:36px 40px}
+
+.portrait-caption h3,.portrait-captions *{font-family:var(--sans)!important;font-style:normal!important;font-weight:600;letter-spacing:-.03em}
+.desktop-nav a:after{background:var(--strip)!important}
+/* Football: green plates and studs underfoot. */
+.football-heading>p{font-size:17px;margin-left:0;max-width:44ch}
+.football-frame{border:9px solid #f3ede2;border-radius:3px;background:#101214;box-shadow:0 40px 60px -20px #000,0 6px 12px #000a}
+.athlete-profile{padding:34px 38px}.athlete-profile dt{font:500 14px var(--sans);padding-top:3px}.athlete-profile h3{font-weight:700}.athlete-profile>p{font-size:16px}
+.position-lab{border-top:0;padding-top:0;align-items:stretch;gap:24px}.position-copy{padding:32px 34px}.position-copy>p,#position-description{font-size:15px}
+.position-controls button{border:0;border-radius:6px;font-size:15px;font-weight:600;background:linear-gradient(180deg,#363a43,#25282f);box-shadow:inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007,0 5px 10px #0006}
+.position-controls button[aria-pressed=true]{color:#231a02;background:linear-gradient(178deg,#ffd958,#f7bd1c 52%,#e8a70c);box-shadow:inset 0 2px 1px #fff3c2,inset 0 -4px 1px #a86f0099,0 8px 14px #0007}
+.pitch{padding:24px;background:radial-gradient(circle at 50% 42%,#5fc36b 0 21%,#2d8b3c 23% 30%,#1c6a2b 33% 41%,#0000 43%) 0 0/32px 32px,linear-gradient(170deg,#2c8a3b,#17602a)}
+.pitch svg{color:#fff;background:#0e3b1acc;border-radius:5px;box-shadow:inset 0 2px 10px #0009}.pitch-heading,.pitch-footer{font:600 14px var(--sans);color:#fff;text-shadow:0 1px 4px #000c}
+.position-zone rect{fill:#ffd23f3d;stroke:#ffd23f}.position-zone circle{fill:#ffd23f}.position-zone path{stroke:#ffe48a}
+.football-image-links a{font:500 14px var(--sans);color:var(--accent)}
+
+/* Contact */
+.contact h2{font-weight:700}
+.contact-paths{gap:20px;border:0;margin:70px 0}.contact-path:nth-child(n){padding:28px 28px 20px;border:0}.contact-path .mono{color:#ffc987}.contact-path>p{font-size:17px}
+.cv-showcase .front,.cv-showcase .back{border:0;border-radius:14px;background:var(--plate);box-shadow:var(--edge)}.cv-showcase .portrait{border-radius:6px}
+.cv-showcase .lang{border:0;background:var(--plate);box-shadow:var(--edge);border-radius:7px}.cv-showcase .lang button{border-radius:6px}.cv-showcase button[aria-pressed=true]{background:#ffd23f;color:#231a02}
+.email{padding:10px 20px}.email button{font:500 14px var(--sans)}
+.socials{gap:10px}.socials a{border:0;border-radius:6px;font-size:14px;font-weight:600;padding:10px 17px;background:linear-gradient(180deg,#363a43,#25282f);box-shadow:inset 0 1px 0 #ffffff38,inset 0 -3px 0 #0007,0 6px 12px #0007}.socials a:hover{background:linear-gradient(180deg,#444954,#2e323a)}
+.closing-name{font-weight:750;color:#f6f1e8;text-shadow:0 0 26px #ffb76b4d}
+footer.mono{font-size:14px!important;color:var(--muted)}
+
+.world-nav,body[data-world=modeling] .world-nav,body[data-nav-light] .world-nav{color:#f6f1e8}
+.world-nav a{font:500 13px/1.2 var(--sans)}.world-nav b{font-size:10px}.world-nav a[aria-current]{text-decoration:none;color:#ffd23f}
+
+/* Guide */
+.guide{width:320px;height:320px}.guide:before{display:none}
+.guide-actor{cursor:grab;touch-action:pan-y}.guide.is-turning .guide-actor{cursor:grabbing}
+.guide-bubble{font:600 14px/1.35 var(--sans);border-radius:7px;box-shadow:inset 0 -3px 0 #0002,0 10px 24px #0009}
+@keyframes guide-talk{50%{transform:translateY(-1.5px)}}
+
+@media(max-width:1100px){.hero-desk{margin:0 -30px 0 -70px}}
+@media(max-width:760px){
+ .hero-composition{grid-template-columns:1fr;margin-top:18px}.hero-desk{height:min(112vw,460px);margin:-10px -20px 0;order:2}.hero-intent>p{font-size:38px}
+ .hero-gateways{grid-template-columns:1fr;gap:26px;margin:44px 0 40px}.hero-gateways>a+a{padding-left:0}
+ .toolkit,.experience,.athlete-profile,.position-copy,.modeling-booking{padding:22px 20px}
+ .contact-paths{gap:28px}.contact-path-arrow{right:22px;top:26px}
+ footer{padding-bottom:200px}.guide{width:190px;height:190px}.transition-stage{height:380px}.world-transition{height:400px}.transition-editorial img{border-width:6px}
+ .gallery-statement{padding:70px 0 60px}.email{padding:8px 14px}
+ .turn-enabled .project-copy .stack li{font-size:12px;padding:5px 8px}.turn-enabled .mini-case,.turn-enabled .project-copy p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.set i{transition:none}}
+@media print{.set{display:none}}
+
+/* Technologies in 3D: the text list stays for screen readers and when 3D is unavailable. */
+.toolkit.is-3d{padding-bottom:0;overflow:hidden}
+.toolkit.is-3d .tech-panel ul{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.toolkit.is-3d .tech-panel{padding-top:18px}
+.tech-stage{grid-column:1/-1;position:relative;height:clamp(270px,25vw,350px);margin:6px calc(-1*clamp(26px,3.4vw,52px)) 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tech-stage[hidden]{display:none}
+.tech-stage canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
+.tech-stage span{position:absolute;right:26px;top:0;font-size:14px;color:var(--muted);pointer-events:none}
+@media(max-width:760px){.tech-stage{height:430px;margin:0 -20px}.tech-stage span{left:20px;right:auto}}

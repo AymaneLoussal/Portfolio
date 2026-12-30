@@ -2,7 +2,7 @@
 (() => {
  const button=document.getElementById('sound-toggle-btn'), label=document.getElementById('sound-status-text');
  if(!button)return;
- let ctx,master,enabled=false,entered=false,world='home',ambience=[],generation=0,videoPaused=false;
+ let ctx,master,room,fx,enabled=false,entered=false,world='home',ambience=[],generation=0,videoPaused=false;
  const key='portfolio-sound-muted';
  const muted=()=>{try{return localStorage.getItem(key)==='true'}catch{return false}};
  const persist=value=>{try{localStorage.setItem(key,String(value))}catch{}};
@@ -12,6 +12,10 @@
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio)throw Error('Audio unavailable');
   ctx=new Audio();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  // A small hard room, like the brick set, so every sound has a place.
+  room=ctx.createConvolver();const n=Math.ceil(ctx.sampleRate*.9),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4.2)*(i<ctx.sampleRate*.012?.2:1);}
+  room.buffer=ir;const wet=ctx.createGain();wet.gain.value=.34;room.connect(wet);wet.connect(master);fx=ctx.createGain();fx.connect(master);fx.connect(room);
  }
  function stopAmbience(seconds=1){
   if(!ctx)return;const now=ctx.currentTime;
@@ -25,24 +29,36 @@
   const frequencies=world==='modeling'?[130.81,196]:world==='football'?[82.41,123.47]:[110,111,164.8];
   const gain=ctx.createGain(),filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=500;filter.connect(gain);gain.connect(master);
   const nodes=frequencies.map((f,i)=>{const o=ctx.createOscillator();o.type=i===2?'sine':'triangle';o.frequency.value=f;o.connect(filter);o.start();return o;});
-  gain.gain.value=0;gain.gain.linearRampToValueAtTime(.022,ctx.currentTime+1);ambience.push({gain,nodes});
+  // Air of the place: a quiet hall, or a far-off crowd that swells and fades at the pitch.
+  const air=ctx.createBufferSource(),af=ctx.createBiquadFilter(),ag=ctx.createGain(),crowd=world==='football',buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=buffer.getChannelData(0);let q=0;
+  for(let i=0;i<d.length;i++){q=.96*q+.04*(Math.random()*2-1);d[i]=q*Math.min(1,i/4000,(d.length-i)/4000)*3;}
+  air.buffer=buffer;air.loop=true;af.type='bandpass';af.frequency.value=crowd?620:260;af.Q.value=.5;ag.gain.value=crowd?1.5:.7;air.connect(af);af.connect(ag);ag.connect(gain);air.start();nodes.push(air);
+  if(crowd){const swell=ctx.createOscillator(),depth=ctx.createGain();swell.frequency.value=.11;depth.gain.value=.7;swell.connect(depth);depth.connect(ag.gain);swell.start();nodes.push(swell);}
+  gain.gain.value=0;gain.gain.linearRampToValueAtTime(crowd?.06:.03,ctx.currentTime+1.2);ambience.push({gain,nodes});
  }
  // Character effects: short synthesized noises, no audio files.
  function noise(now,duration,type,from,to,q,level,attack=.004){
   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),data=buffer.getChannelData(0);
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
   const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=buffer;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(from,now);f.frequency.exponentialRampToValueAtTime(to,now+duration);
-  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(level,now+attack);g.gain.exponentialRampToValueAtTime(.0001,now+duration);n.connect(f);f.connect(g);g.connect(master);n.start(now);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect();};
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(level,now+attack);g.gain.exponentialRampToValueAtTime(.0001,now+duration);n.connect(f);f.connect(g);g.connect(fx);n.start(now);n.onended=()=>{n.disconnect();f.disconnect();g.disconnect();};
  }
  function tone(now,duration,type,from,to,level){
-  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,now);o.frequency.exponentialRampToValueAtTime(to,now+duration);g.gain.setValueAtTime(level,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(master);o.start(now);o.stop(now+duration);o.onended=()=>{o.disconnect();g.disconnect();};
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(from,now);o.frequency.exponentialRampToValueAtTime(to,now+duration);g.gain.setValueAtTime(level,now);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(fx);o.start(now);o.stop(now+duration);o.onended=()=>{o.disconnect();g.disconnect();};
  }
  const effects={
-  step:t=>{noise(t,.05,'bandpass',1900+Math.random()*500,900,1.2,.34);tone(t,.045,'triangle',230,120,.16);},
-  bricks:t=>{for(let i=0;i<5;i++){const at=t+i*.022+Math.random()*.014;noise(at,.03,'bandpass',2600+Math.random()*2600,2200,3,.55);tone(at,.025,'square',900+Math.random()*900,500,.035);}},
-  whoosh:t=>noise(t,.42,'bandpass',260,2100,.9,.85,.2),
-  land:t=>{tone(t,.2,'sine',150,46,.85);noise(t,.11,'lowpass',900,200,.7,.6);noise(t+.03,.04,'bandpass',3000,2200,2,.3);},
-  touch:t=>{tone(t,.11,'sine',190,75,.42);noise(t,.05,'bandpass',1000,600,.8,.26);}
+  // Hard plastic heel on a tile: click, body, tiny scrape.
+  // One brick pressed home on a plate.
+  snap:t=>{const p=.85+Math.random()*.4;noise(t,.018,'bandpass',3200*p,2400*p,3,.5,.001);tone(t,.05,'triangle',620*p,300*p,.16);tone(t+.004,.08,'sine',190*p,110,.22);},
+  step:t=>{const v=.85+Math.random()*.3;noise(t,.022,'bandpass',3400+Math.random()*700,2400,2.2,.3*v,.001);tone(t,.06,'triangle',210*v,95,.3);tone(t,.03,'sine',620*v,380,.09);noise(t+.03,.05,'bandpass',1500,900,1,.07);},
+  // Bricks snapping together, never twice the same.
+  bricks:t=>{for(let i=0;i<8;i++){const at=t+i*.017+Math.random()*.02,p=.7+Math.random()*.7;noise(at,.016,'bandpass',3800*p,3000*p,4,.42,.001);tone(at,.028,'triangle',1250*p,820*p,.09);tone(at,.04,'sine',340*p,210*p,.08);}},
+  whoosh:t=>{noise(t,.46,'bandpass',220,1700,.8,.6,.22);noise(t+.05,.34,'highpass',2600,5200,.4,.07,.16);},
+  land:t=>{tone(t,.24,'sine',120,42,.95);noise(t,.09,'lowpass',1100,220,.7,.6,.002);noise(t+.012,.03,'bandpass',3300,2400,2,.3,.001);noise(t+.07,.12,'bandpass',900,500,.8,.1);},
+  // Leather ball: low thump with a short slap.
+  touch:t=>{const v=.9+Math.random()*.2;tone(t,.13,'sine',165*v,62,.62);noise(t,.028,'bandpass',1500*v,800,.9,.3,.001);noise(t+.01,.09,'lowpass',420,160,.7,.24);},
+  key:t=>{const p=.85+Math.random()*.35;noise(t,.014,'bandpass',3000*p,2300*p,2.4,.16,.001);tone(t,.022,'triangle',480*p,300*p,.04);},
+  lid:t=>{noise(t,.16,'bandpass',700,1500,1.2,.12,.08);noise(t+.17,.02,'bandpass',2600,1900,2,.28,.001);tone(t+.17,.05,'sine',260,140,.14);}
  };
  function effect(kind){if(enabled&&ctx&&ctx.state==='running'&&!document.hidden&&!videoPaused)effects[kind]?.(ctx.currentTime);}
  // Browsers allow sound only after a click, tap or key press, so the first one switches it on.
@@ -90,7 +106,7 @@
  // Pressing Enter on the first screen always switches the sound on.
  function enter(){entered=true;return setEnabled(true);}
  button.addEventListener('click',()=>{entered=true;persist(enabled);setEnabled(!enabled);});
- document.addEventListener('portfolio:world',e=>{world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play(world==='football'?'ball':'world');}});
+ document.addEventListener('portfolio:world',e=>{if(document.documentElement.classList.contains('story-on'))return;world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play(world==='football'?'ball':'world');}});
  document.addEventListener('click',e=>{const control=e.target.closest?.('a,button');if(control&&!control.closest('#sound-toggle-btn,#guide'))play(control.closest('#football')?'ball':'click');});
  function pause(){if(ctx){stopAmbience(.02);ctx.suspend().catch(()=>{});}}
  function resume(){if(entered&&enabled&&!document.hidden&&!videoPaused)setEnabled(true);}
@@ -98,5 +114,6 @@
  function syncVideos(){videoPaused=[...document.querySelectorAll('video')].some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0);if(videoPaused)pause();else resume();}
  for(const event of ['play','pause','ended','volumechange'])document.addEventListener(event,e=>{if(e.target.tagName==='VIDEO')syncVideos();},true);
  addEventListener('pagehide',pause);addEventListener('pageshow',resume);
- window.portfolioSound={play,enter,effect,on:()=>enabled&&!document.hidden};sync();
+ function mood(next){if(next===world)return;world=next;button.dataset.soundWorld=next;if(enabled)startAmbience();}
+ window.portfolioSound={play,enter,effect,mood,on:()=>enabled&&!document.hidden};sync();
 })();

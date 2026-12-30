@@ -51,10 +51,12 @@ document.body.append(progress);
 const media = gsap.matchMedia();
 let lenis;
 window.portfolioMotion = {
-  scrollTo(top, immediate) {
+  stop() { lenis?.stop(); },
+  start() { if (!document.querySelector('dialog[open]')) lenis?.start(); },
+  scrollTo(top, immediate, duration) {
     if (!lenis) return window.scrollTo({top, behavior: immediate ? 'instant' : 'smooth'});
     if (immediate) lenis.resize();
-    lenis.scrollTo(top, {immediate, force: immediate});
+    lenis.scrollTo(top, {immediate, force: immediate, ...(duration ? {duration, easing: t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2} : {})});
   }
 };
 
@@ -74,12 +76,29 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.from(heading, {y: 38, opacity: 0.3, duration: 1.1, ease: 'power3.out',
       scrollTrigger: {trigger: heading, start: 'top 92%', once: true}});
   });
-  gsap.utils.toArray('.athlete-profile, .contact-path').forEach((element) => {
+  gsap.utils.toArray('.contact-paths').forEach((element) => {
     gsap.from(element, {y: 32, opacity: 0.25, duration: 0.85, ease: 'power2.out',
       scrollTrigger: {trigger: element, start: 'top 96%', once: true}});
   });
-  gsap.fromTo('.hero-portrait', {y: 0}, {y: -35, ease: 'none',
-    scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8}});
+  // Plates swing up out of the floor and settle, like set pieces being put in place.
+  gsap.utils.toArray('.hero-gateways, .experience, .toolkit, .portrait-panel, .modeling-booking, .athlete-profile, .position-copy, .pitch, .cv-showcase .stage, .contact-bottom').forEach(plate => {
+    gsap.fromTo(plate, {rotationX: 34, y: 90, z: -160, opacity: .2, transformPerspective: 1300, transformOrigin: '50% 100%'},
+      {rotationX: 0, y: 0, z: 0, opacity: 1, ease: 'power2.out', clearProps: 'transform',
+        scrollTrigger: {trigger: plate, start: 'top 98%', end: 'top 66%', scrub: .5}});
+  });
+  gsap.utils.toArray('.football-frame, .transition-editorial img').forEach(frame => {
+    gsap.fromTo(frame, {rotationY: -26}, {rotationY: 10, ease: 'none', transformPerspective: 1100,
+      scrollTrigger: {trigger: frame, start: 'top bottom', end: 'bottom top', scrub: .6}});
+  });
+  // Bricks lean towards the pointer.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.contact-path, .hero-gateways > a').forEach(card => {
+    const lean = {transformPerspective: 800, duration: .45, ease: 'power2.out'};
+    card.addEventListener('pointermove', event => {
+      const box = card.getBoundingClientRect();
+      gsap.to(card, {...lean, rotationY: ((event.clientX - box.left) / box.width - .5) * 18, rotationX: (.5 - (event.clientY - box.top) / box.height) * 16, z: 24});
+    });
+    card.addEventListener('pointerleave', () => gsap.to(card, {...lean, duration: .8, rotationX: 0, rotationY: 0, z: 0}));
+  });
   gsap.fromTo(progress, {scaleX: 0}, {scaleX: 1, ease: 'none',
     scrollTrigger: {start: 0, end: 'max', scrub: true}});
 
@@ -92,7 +111,8 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     history.pushState(null, '', link.hash);
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 100;
     // Read the actual position after responsive reflow, rather than an in-flight scroll value.
-    const destination = target.id === 'home' ? 0 : target.getBoundingClientRect().top + scrollY - padding;
+    const story = document.getElementById('story');
+    const destination = target.id === 'home' ? (story ? story.offsetTop + story.offsetHeight : 0) : target.getBoundingClientRect().top + scrollY - padding;
     lenis.scrollTo(destination, {onComplete: () => {
       if (!target.hasAttribute('tabindex')) {
         target.setAttribute('tabindex', '-1');
@@ -102,7 +122,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     }});
   };
   document.addEventListener('click', onAnchor);
-  const syncDialogs = () => document.querySelector('dialog[open]') ? lenis.stop() : lenis.start();
+  const syncDialogs = () => document.querySelector('dialog[open]') || document.documentElement.classList.contains('story-locked') ? lenis.stop() : lenis.start();
   const dialogs = new MutationObserver(syncDialogs);
   document.querySelectorAll('dialog').forEach(dialog => dialogs.observe(dialog, {attributes: true, attributeFilter: ['open']}));
   syncDialogs();
@@ -181,7 +201,7 @@ function revealHero() {
 }
 document.addEventListener('portfolio:hero-reveal', revealHero, {once: true});
 document.addEventListener('portfolio:intro-end', revealHero, {once: true});
-addEventListener('DOMContentLoaded', () => {if (!document.querySelector('.intro:not(.landing)')) revealHero();});
+addEventListener('DOMContentLoaded', () => {if (!document.documentElement.classList.contains('story-on')) revealHero();});
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 addEventListener('load', () => ScrollTrigger.refresh(), {once: true});
 addEventListener('pagehide', event => {
