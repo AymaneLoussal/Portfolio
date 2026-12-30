@@ -154,6 +154,9 @@
     if(src)uFace.value.set(mix(s.d[i*s.w+147],s.d[j*s.w+147],t),mix(s.d[i*s.w+148],s.d[j*s.w+148],t),mix(s.d[i*s.w+149],s.d[j*s.w+149],t));
     else uFace.value.set(val('face',f,0),val('face',f,1),val('face',f,2));
   }
+  function lightUp(f){
+    H.lights.forEach((n,i)=>{const l=LI[n];if(!l)return;const a=i*9;l.position.set(val('light',f,a),val('light',f,a+1),val('light',f,a+2));const k=1/Math.PI*(small&&n.startsWith('WALL_Wash')?1.5:1);l.color.setRGB(val('light',f,a+3)*k,val('light',f,a+4)*k,val('light',f,a+5)*k);l.target.position.set(val('light',f,a+6),val('light',f,a+7),val('light',f,a+8)).multiplyScalar(20).add(l.position);});
+  }
   function draw(f,o={}){
     uFrame.value=f;uWear.value=0;dress(f,o.src,o.src?o.at:f,o.look);
     for(const [k,o] of [['ball',parts.ball],['chair',parts.chair],['lid',parts.lid]]){pose(k,f);o.position.copy(v0);o.quaternion.copy(q0);o.visible=v0.z>-50;}
@@ -162,7 +165,7 @@
     const hx=hips.x,hy=hips.y,atDesk=f>715,yaw=o.src?o.yaw:turnYaw();
     turn.position.set(hx,hy,0);turn.rotation.z=yaw;actor.position.set(-hx,-hy,0);
     if(atDesk){if(desk.parent!==turn)turn.add(desk);desk.position.set(-hx,-hy,0);}else{if(desk.parent!==scene)scene.add(desk);desk.position.set(0,0,0);}desk.visible=f>552;
-    H.lights.forEach((n,i)=>{const l=LI[n];if(!l)return;const a=i*9;l.position.set(val('light',f,a),val('light',f,a+1),val('light',f,a+2));const k=1/Math.PI*(small&&n.startsWith('WALL_Wash')?1.5:1);l.color.setRGB(val('light',f,a+3)*k,val('light',f,a+4)*k,val('light',f,a+5)*k);l.target.position.set(val('light',f,a+6),val('light',f,a+7),val('light',f,a+8)).multiplyScalar(20).add(l.position);});
+    lightUp(f);
     if(o.view){o.view(camera);R.render(scene,camera);return;}
     pose('cam',f);camera.position.copy(v0);camera.quaternion.copy(q0);
     const asp=W/HH,tv=18/val('cam',f,7)/(16/9),push=smooth((f-902)/30);let t2=tv;
@@ -221,7 +224,7 @@
   function readPose(o,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);(o.p[k]=o.p[k]||new V()).copy(pivot).applyMatrix4(uBones.value[k]);o.p[k].x-=cx;o.p[k].y-=cy;(o.q[k]=o.q[k]||new T.Quaternion()).copy(mq);}}
   function mixPose(o,w,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);mp.copy(pivot).applyMatrix4(uBones.value[k]);v0.copy(o.p[k]);v0.x+=cx;v0.y+=cy;mp.lerp(v0,w);mq.slerp(o.q[k],w);uBones.value[k].compose(mp,mq,one).multiply(m0.makeTranslation(-pivot.x,-pivot.y,-pivot.z));}}
   const REST={dev:554,suit:138,kit:225},WEAR={dev:600,suit:100,kit:300};
-  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600],tired:['tired',1,600]};
+  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],kit_walk:[45,2,300],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600],tired:['tired',1,600]};
   const hipAt=(f,k)=>{let s=0,n=0;for(let d=-8;d<=8;d+=2){const w=9-Math.abs(d);s+=w*val('bones',clamp(f+d,0,947),k);n+=w;}return s/n;};
   let bw=0,bh=0,ratio2=Math.min(devicePixelRatio||1,1.75);
   function room(w,h){   // the hidden canvas is only ever enlarged
@@ -259,6 +262,17 @@
         prior.ball.set(G.ball.position.x-cx,G.ball.position.y-cy,G.ball.position.z);}
       const t=TINT[world]||TINT.home;for(const n in G.lights){const l=G.lights[n],c=t[n==='left'?1:n==='right'?2:0],w=l.userData.w;l.color.setRGB(c[0]*w,c[1]*w,c[2]*w);}
       const a=16*Math.PI/180;G.cam.up.set(0,0,1);G.cam.position.set(60*Math.sin(a),-60*Math.cos(a),9.55);G.cam.lookAt(0,0,7.35);R.render(G.scene,G.cam);});
+  };
+  // Him on the full film set, anywhere on the floor, together with extra objects.
+  brick.ball=()=>{const g=new T.Group();mesh('part',G.ball.geometry,400,g);return g;};
+  brick.set=(ctx,w,h,{clip='dev_turn',index=0,outfit='dev',place=[1,0],yaw=0,look,light=600,extras,hide,view})=>{
+    const [g0,st,,]=CLIP[clip],own=typeof g0==='string',f=own?550:g0+index*st;
+    blit(ctx,w,h,asp=>{
+      uWear.value=0;dress(f,own?P[g0]:null,own?Math.min(index*st,P[g0].n-1):f,look);uFrame.value=WEAR[outfit];
+      const walk=clip.endsWith('_walk'),cx=walk?mix(val('bones',45,0),val('bones',71,0),index/13):clip.endsWith('_turn')?hipAt(f,0):1,cy=walk||clip.endsWith('_turn')?hipAt(f,1):hips.y;
+      turn.position.set(place[0],place[1],place[2]||0);turn.rotation.set(0,place[3]||0,yaw);actor.position.set(-cx,-cy,0);actor.visible=!hide;desk.visible=false;
+      parts.ball.visible=/^kit_(?!walk)|suit_kit/.test(clip);if(parts.ball.visible){pose('ball',f);parts.ball.position.copy(v0);parts.ball.quaternion.copy(q0);}
+      lightUp(light);view(camera,asp);camera.updateProjectionMatrix();if(extras)scene.add(extras);R.render(scene,camera);if(extras)scene.remove(extras);actor.visible=true;turn.rotation.set(0,0,0);});
   };
   // Any other small 3D scene on the page borrows the same renderer and studio light.
   brick.render=(ctx,w,h,sc,cam)=>blit(ctx,w,h,()=>R.render(sc,cam));brick.env=()=>scene.environment;
