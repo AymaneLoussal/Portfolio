@@ -2,7 +2,7 @@
   const fr = window.portfolioTranslations;
   const dictionary = {en: Object.fromEntries(Object.keys(fr).map(key => [key,key])), fr};
   const originals = new WeakMap();
-  const labels = ['aria-label','alt','data-cursor'];
+  const labels = ['aria-label','alt','data-cursor','placeholder'];
   const excluded = 'script,style,noscript,.name-track,.intro-name,[data-site-lang]';
   let language;
 

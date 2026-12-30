@@ -147,7 +147,9 @@
   }
   function place(){
     const height=innerHeight,width=innerWidth,cell=root.offsetWidth,hero=document.getElementById('home').getBoundingClientRect();
-    const visible=!off&&started&&ready()&&hero.bottom<height*.55;
+    // He is already on stage in the live scenes, so the guide steps aside.
+    const busy=[...document.querySelectorAll('.set-scene')].some(n=>{const r=n.getBoundingClientRect();return r.top<height*.62&&r.bottom>height*.5;});
+    const visible=!off&&started&&ready()&&hero.bottom<height*.55&&!busy;
     if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{bubble.classList.remove('is-on');hush();}}
     aim(height);
     const from=hero.top+scrollY+hero.height*.6,to=document.documentElement.scrollHeight-height,progress=Math.max(0,Math.min(1,(scrollY-from)/(to-from)));
