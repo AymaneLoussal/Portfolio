@@ -43,9 +43,9 @@
     }
     tick();
   }
-  // The visitor presses Enter: that one click starts the short film and allows sound.
+  // The visitor presses Enter: that one click starts the film, the whole story at a faster pace, and allows sound.
   let seen = false;
-  try { seen = sessionStorage.getItem('portfolio-film-v13-short') === 'seen'; } catch {}
+  try { seen = sessionStorage.getItem('portfolio-film-v14-fast') === 'seen'; } catch {}
   const wanted = !seen && !location.hash && !reduced.matches;
   if (!wanted) {
     intro.style.display = 'none';
@@ -53,7 +53,7 @@
     return;
   }
   const mobile = matchMedia('(max-width:767px) and (orientation:portrait)').matches;
-  const file = 'assets/film/intro-short';
+  const file = 'assets/film/intro-fast';
   const film = document.createElement('video');
   film.muted = true; film.playsInline = true; film.preload = 'auto'; film.tabIndex = -1; film.setAttribute('aria-hidden','true');
   film.poster = file+'-start'+(mobile?'-mobile':'')+'.webp';
@@ -69,11 +69,12 @@
   q('.film-stage').append(film);
   const enterButton = q('#film-enter');
   q('[data-first]').textContent = 'AYMANE'; q('[data-last]').textContent = 'LOUSSAL';
-  // Moments in the film, in seconds (24 fps), played with the site's own character sounds.
-  const cues = [[.38,'step'],[1,'step'],[1.79,'step'],
-    [2.58,'bricks'],[2.88,'bricks'],[3.13,'bricks'],[3.38,'touch'],[3.96,'touch'],
-    [4.29,'touch'],[4.83,'touch'],[7.75,'touch'],
-    [9.54,'bricks'],[9.71,'bricks'],[9.83,'land']];
+  // Moments in the film, in seconds played with the site's own character sounds.
+  const cues = [...[.27,.52,.79,1.06,1.35,1.67,2.06].map(t=>[t,'step']),
+    [3.28,'bricks'],[3.47,'bricks'],[3.64,'bricks'],
+    ...[3.8,4.17,4.56,4.95,5.34,5.73,6.1,6.57,7.03,7.45,8.15,8.44,9.85].map(t=>[t,'touch']),
+    [11.28,'bricks'],[11.42,'bricks'],[11.52,'land'],
+    ...[13.84,14.1,14.33,14.56,14.79,14.99].map(t=>[t,'step'])];
   let next = 0, lines = false;
   function follow() {
     if (ended) return;
@@ -83,13 +84,13 @@
       if (t-cues[next][0] < .2) window.portfolioSound?.effect(cues[next][1]);
       next++;
     }
-    if (!lines && t >= 10.1) { lines = true; showLines(); }
+    if (!lines && t >= 11.7) { lines = true; showLines(); }
     requestAnimationFrame(follow);
   }
-  // He stands in the hoodie from here until the cut to the desk at 12.2 s.
+  // He stands in the hoodie from here until he walks to the desk at 13.8 s.
   function showLines() {
-    cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)',offset:0},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.87},{opacity:0,transform:'none',offset:1}],2050);
-    cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)',offset:0},{opacity:1,transform:'none',offset:.18},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'none',offset:1}],1850,200);
+    cue(q('.film-line--left'),[{opacity:0,transform:'translateX(-24px)',offset:0},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.87},{opacity:0,transform:'none',offset:1}],2350);
+    cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)',offset:0},{opacity:1,transform:'none',offset:.18},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'none',offset:1}],2150,200);
   }
   function start() {
     if (entered || ended) return;
@@ -107,11 +108,11 @@
     film.addEventListener('playing',()=>{
       if(running) return;
       running=true; clearTimeout(stalled);
-      try { sessionStorage.setItem('portfolio-film-v13-short','seen'); } catch {}
-      // The name is gone before the first cut at 1.96 s.
+      try { sessionStorage.setItem('portfolio-film-v14-fast','seen'); } catch {}
+      // The name is gone before he starts his spin at 3 s.
       scramble(q('[data-first]'),'AYMANE',600);
       later(()=>scramble(q('[data-last]'),'LOUSSAL',650),150);
-      cue(q('.film-name'),[{opacity:1},{opacity:0,transform:'translateY(-18px)'}],400,1450);
+      cue(q('.film-name'),[{opacity:1},{opacity:0,transform:'translateY(-18px)'}],450,2100);
       follow();
       // A film that freezes part-way opens the site too.
       let last = -1, still = 0;
