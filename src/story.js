@@ -224,7 +224,7 @@
   function readPose(o,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);(o.p[k]=o.p[k]||new V()).copy(pivot).applyMatrix4(uBones.value[k]);o.p[k].x-=cx;o.p[k].y-=cy;(o.q[k]=o.q[k]||new T.Quaternion()).copy(mq);}}
   function mixPose(o,w,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);mp.copy(pivot).applyMatrix4(uBones.value[k]);v0.copy(o.p[k]);v0.x+=cx;v0.y+=cy;mp.lerp(v0,w);mq.slerp(o.q[k],w);uBones.value[k].compose(mp,mq,one).multiply(m0.makeTranslation(-pivot.x,-pivot.y,-pivot.z));}}
   const REST={dev:554,suit:138,kit:225},WEAR={dev:600,suit:100,kit:300};
-  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],kit_walk:[45,2,300],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600],tired:['tired',1,600]};
+  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],kit_walk:[45,2,300],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600],peek_dev_turn:[554,2,600],peek_suit_turn:[554,2,100],peek_kit_turn:[554,2,300],tired:['tired',1,600]};
   const hipAt=(f,k)=>{let s=0,n=0;for(let d=-8;d<=8;d+=2){const w=9-Math.abs(d);s+=w*val('bones',clamp(f+d,0,947),k);n+=w;}return s/n;};
   let bw=0,bh=0,ratio2=Math.min(devicePixelRatio||1,1.75);
   function room(w,h){   // the hidden canvas is only ever enlarged
@@ -237,7 +237,7 @@
     R.setViewport(0,0,vw,vh);R.setScissor(0,0,vw,vh);R.setScissorTest(true);R.clear();render(w/h);R.setScissorTest(false);
     ctx.clearRect(0,0,pw,ph);ctx.drawImage(canvas,0,canvas.height-Math.floor(vh*k),Math.floor(vw*k),Math.floor(vh*k),0,0,pw,ph);
   }
-  brick.guide=(ctx,size,{clip,index,yaw=0,look,blink=0,world='home',outfit='dev',clock=0})=>{
+  brick.guide=(ctx,size,{clip,index,yaw=0,look,blink=0,world='home',outfit='dev',clock=0,only})=>{
     const tired=clip==='tired',[g0,st,wear0,ball0]=CLIP[clip],wear=tired?WEAR[outfit]:wear0,ball=tired?outfit==='kit':ball0,wave=typeof g0==='string',f=wave?550:g0+index*st;
     // Drawn at least twice as fine as the screen, for clean brick edges.
     const room2=root&&W?Math.min(W,HH):1e4,k=root&&W?ratio:ratio2,fine=Math.max(1,Math.min(2/k,room2/size)),px=Math.floor(size*fine);
@@ -253,6 +253,8 @@
       }
       readPose(prior,cx,cy);prior.clip=clip;
       {const k=H.bones.indexOf('head');G.head=G.head||new V();G.head.copy(prior.p[k]);sweat(tired?smooth((index-5)/8)*(1-smooth((index-92)/16)):0,clock);}
+      // Behind a button his reaching arm is drawn apart from the rest of him.
+      if(only)H.bones.forEach((n,k)=>{const arm=/^(upper_arm|forearm|hand|fingers|thumb)\.L$/.test(n);if(arm!==(only==='arm'))uBones.value[k].makeScale(0,0,0);});
       G.turn.position.set(0,0,0);G.turn.rotation.z=yaw;G.actor.position.set(-cx,-cy,0);
       G.ball.visible=!!ball;if(ball){
         pose('ball',tired?REST.kit:f);G.ball.quaternion.copy(q0);

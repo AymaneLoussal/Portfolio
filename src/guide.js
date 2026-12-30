@@ -103,6 +103,95 @@
     if(!shown||reduced.matches||!ready()){act=next;pose='front';loop=0;return plan();}
     turnFront(2.4);add(name,reverse,hurry,()=>{act=next;loop=0;});
   }
+  // ---- When he stands on a button he hops behind it, peeks over the edge and is about to press it himself.
+  const EDGE=.422,bodyArt=document.createElement('canvas').getContext('2d'),armArt=document.createElement('canvas').getContext('2d'),greeted=new WeakSet();
+  let hide=null,fade=1,sought=0,armKey='';
+  const soft=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+  function invitation(el){
+    const href=el.getAttribute('href')||'';
+    if(el.dataset.guide==='print') return 'Want it on paper? Click, I’ll print it.';
+    if(el.matches('[data-cv-download],[data-cv-preview],.hero-cv')) return 'Want my CV? Click, it’s yours.';
+    if(/github\.com/.test(href)) return 'Curious about the code? Click, it’s all there.';
+    if(/^mailto:|wa\.me|linkedin|instagram/.test(href)) return 'A project in mind? Click, write to me.';
+    if(el.matches('.project-open,[data-project]')) return 'Want to see inside? Click, I’ll open it.';
+    if(/^https?:/.test(href)) return 'Want to try it? Click, it’s live.';
+    if(/^#/.test(href)) return 'Want to see more? Click, I’ll follow you.';
+    return 'Go on, click… or I will!';
+  }
+  function hiding(){
+    const him=actor.getBoundingClientRect(),room=root.offsetWidth*.32;let best=null,most=0;
+    const usable=(el,r)=>r.width>56&&r.height>16&&r.height<110&&r.top>room+70&&r.bottom<innerHeight-6&&!el.disabled&&!el.closest('[inert],[hidden],.set-scene')&&(!el.checkVisibility||el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}));
+    for(const el of document.querySelectorAll('main a[href],main button')){
+      const r=el.getBoundingClientRect(),w=Math.min(r.right,him.right)-Math.max(r.left,him.left),h=Math.min(r.bottom,him.bottom)-Math.max(r.top,him.top);
+      if(w<16||h<10||w*h<=most||!usable(el,r)) continue;
+      const seen=document.elementsFromPoint(Math.max(r.left,him.left)+w/2,Math.max(r.top,him.top)+h/2).find(node=>!root.contains(node));
+      if(seen&&(el===seen||el.contains(seen))){best=el;most=w*h;}
+    }
+    // The printer is worth crossing the page for.
+    return best||[...document.querySelectorAll('[data-guide]')].find(el=>{const r=el.getBoundingClientRect();return usable(el,r)&&r.right<innerWidth;})||null;
+  }
+  function measure(){
+    const r=hide.el.getBoundingClientRect(),pad=hide.pad,cell=root.offsetWidth,left=r.left-pad,right=r.right+pad,half=cell*.1;
+    hide.top=r.top-pad;hide.height=r.height+pad*2;
+    if(hide.center===undefined){const wish=hide.from+cell/2;hide.center=right-left<cell*.42?(left+right)/2-cell*.04:Math.max(left+cell*.2,Math.min(right-cell*.24,wish));hide.hand=Math.min(cell*.17,right-hide.center-cell*.045);hide.grip=hide.center-cell*.15>left+cell*.04;hide.offset=hide.center-r.left;}
+    hide.center=r.left+hide.offset;
+    return [hide.center-cell/2-hide.from,hide.top-EDGE*cell-(innerHeight-cell)];
+  }
+  function startHiding(el){
+    const style=getComputedStyle(el),bare=style.backgroundImage==='none'&&/, 0\)$|transparent/.test(style.backgroundColor);
+    hide={el,t:0,pad:bare?8:0,from:parseFloat(root.style.getPropertyValue('--x'))||0,out:0,hit:0,tap:0,said:greeted.has(el)};
+    const [dx]=measure();hide.jump=.5+Math.min(.45,Math.abs(dx)/1800);el.classList.toggle('guide-cover',bare);
+    root.classList.add('is-hiding');bubble.classList.remove('is-on');
+    hide.press=()=>{if(hide){hide.hit=.55;if(!reduced.matches)window.portfolioSound?.effect('snap');}};el.addEventListener('click',hide.press);
+    window.portfolioSound?.effect('whoosh');
+  }
+  function stopHiding(){
+    if(!hide) return;const el=hide.el;el.classList.remove('guide-cover','guide-tap');el.removeEventListener('click',hide.press);
+    hide=null;fade=0;root.classList.remove('is-hiding');root.style.translate='';bubble.classList.remove('is-on');canvas.style.opacity='0';if(shown)place();
+  }
+  function peek(rise,reach,look){
+    const size=canvas.clientWidth||300,o={index:0,clip:'peek_'+outfit()+'_turn',outfit:outfit(),clock:beat,world:document.body.dataset.set||'home'};
+    let blink=Math.max(0,1-Math.abs(beat-blinkAt)/.09);if(beat>blinkAt+.1) blinkAt=beat+2+Math.random()*3;
+    brick.guide(bodyArt,size,{...o,look,blink,only:reach>0?'rest':undefined});
+    const px=bodyArt.canvas.width,k=px/size;if(canvas.width!==px||canvas.height!==px){canvas.width=canvas.height=px;}
+    ctx.clearRect(0,0,px,px);const edge=EDGE*px;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,px,edge);ctx.clip();ctx.drawImage(bodyArt.canvas,0,(1-rise)*.17*px);ctx.restore();
+    if(reach<=0&&rise<.7) return;
+    // The arm itself never changes, so one picture of it is enough.
+    const key=[o.outfit,o.world,size,px].join();if(key!==armKey){armKey=key;brick.guide(armArt,size,{...o,only:'arm'});}
+    // Only what has come over the edge can be seen: his fingers holding on, and the arm that reaches down.
+    const limb=(x,out,mirror)=>{if(out<=0) return;ctx.save();ctx.beginPath();ctx.rect(0,edge-px*.012,px,px);ctx.clip();ctx.translate(px/2+x*k,edge+out*k);if(mirror)ctx.scale(-1,1);ctx.rotate(ARM[2]);ctx.shadowColor='#0008';ctx.shadowBlur=7*k;ctx.shadowOffsetY=3*k;
+      ctx.drawImage(armArt.canvas,.56*px,.42*px,.2*px,.3*px,(.56-ARM[0])*px,(.42-ARM[1])*px,.2*px,.3*px);ctx.restore();};
+    if(hide.grip) limb(-size*.15,size*.04*soft((rise-.7)/.3),true);
+    limb(hide.hand,reach,false);
+  }
+  // Where the fingertips are in the arm picture, and the turn that makes the arm hang straight.
+  const ARM=[.69,.694,.3];
+  function hideStep(dt){
+    const h=hide,[dx,dy]=measure(),cell=root.offsetWidth;h.t+=dt;
+    if(!h.el.isConnected||document.querySelector('dialog[open]')||act!==goal) h.out=h.out||.001;
+    if(h.out){h.out+=dt;const r=1-h.out/.16;if(r<=0) return stopHiding();root.style.translate=dx+'px '+dy+'px';peek(r,0,[0,0]);return;}
+    if(h.t<h.jump){
+      // One hop: up in front of the page, down behind the button.
+      const p=h.t/h.jump,e=soft(p),arc=Math.sin(Math.PI*Math.min(1,p))*cell*.34;root.style.translate=dx*e+'px '+(dy*e-arc)+'px';
+      brick.guide(bodyArt,cell,{clip:'peek_'+outfit()+'_turn',index:0,outfit:outfit(),yaw:Math.sin(Math.PI*p)*.5*Math.sign(dx||1),clock:beat,world:document.body.dataset.set||'home'});
+      const px=bodyArt.canvas.width;if(canvas.width!==px||canvas.height!==px){canvas.width=canvas.height=px;}ctx.clearRect(0,0,px,px);
+      ctx.save();if(p>.5){ctx.beginPath();ctx.rect(0,0,px,Math.max(0,(EDGE*cell+arc-dy*(e-1))/cell*px));ctx.clip();}ctx.drawImage(bodyArt.canvas,0,0);ctx.restore();return;
+    }
+    if(!h.landed){h.landed=true;window.portfolioSound?.effect('land');}
+    root.style.translate=dx+'px '+dy+'px';
+    const u=h.t-h.jump,rise=soft((u-.35)/.35),round=(u-1.9)%5.5,going=u>1.9&&u<1.9+11,most=Math.min(h.height*.72,cell*.2);
+    let reach=0,gaze=look;
+    if(u<.9) gaze=[0,0];else if(u<1.35) gaze=[-.55,0];else if(u<1.9) gaze=[.55,0];
+    if(going&&round<2.6){
+      const over=soft(round/.5)*(1-soft((round-2.1)/.5)),tap=Math.max(0,Math.sin((round-.9)*Math.PI/.3))*(round>.9&&round<1.2||round>1.5&&round<1.8?1:0);
+      reach=most*over*(.72+.28*tap);gaze=[.3,.24];
+      const down=tap>.75;if(down!==h.down){h.down=down;h.el.classList.toggle('guide-tap',down);if(down) window.portfolioSound?.effect('key');}
+    }
+    if(h.hit>0){h.hit-=dt;reach=most;gaze=[.1,.2];h.el.classList.toggle('guide-tap',h.hit>.3);}
+    if(u>.95&&!h.said){h.said=true;greeted.add(h.el);const c=h.center,half=innerWidth<760?92:118;root.style.setProperty('--bubble',Math.round(Math.max(half-c,Math.min(0,innerWidth-c-half)))+'px');talk(invitation(h.el));}
+    peek(rise+(h.hit>0?.35:0),reach,gaze);
+  }
   function tick(time){
     raf=0;if(off||document.hidden) return;
     // Thirty pictures a second is enough for him and leaves room for the page.
@@ -110,6 +199,8 @@
     const dt=Math.min(.1,(time-last)/1000||0);last=painted=time;beat+=dt;
     if(!grab){yaw+=spin*dt;spin*=Math.exp(-dt*2.6);if(Math.abs(spin)<.02)spin=0;if(time-moved<500){const home=Math.round(yaw/(2*Math.PI))*2*Math.PI;yaw=home+(yaw-home)*Math.exp(-dt*5);}}
     look=look.map((v,i)=>v+(aimed[i]*Math.max(0,Math.cos(yaw))-v)*(1-Math.exp(-dt*6)));
+    if(fade<1){fade=Math.min(1,fade+dt/.22);canvas.style.opacity=fade<1?String(fade):'';}
+    if(hide){hideStep(dt);return again();}
     plan();
     if(worn&&!queue.length&&!now&&act===goal&&time-moved>260) collapse();
     // In a hurry again? He pulls himself together faster.
@@ -119,6 +210,7 @@
     const juggling=!now&&outfit()==='kit'&&ready()&&!reduced.matches;
     if(juggling){
       if(act===goal&&!queue.length) say(act);
+      if(act===goal&&!queue.length&&!grab&&!wish&&time-moved>520&&time-sought>400){sought=time;const el=hiding();if(el){loop=0;startHiding(el);return again();}}
       const before=Math.floor(loop);loop+=dt*FPS*(queue.length?1.8:1);const after=Math.floor(loop);
       if(!queue.length||Math.floor(after/CLIPS.kit_juggle)===Math.floor(before/CLIPS.kit_juggle)){rest();return again();}
       loop=0;
@@ -131,6 +223,7 @@
       return again();
     }
     if(act===goal) say(act);
+    if(!reduced.matches&&!grab&&!wish&&pose==='front'&&act===goal&&time-moved>520&&time-sought>400){sought=time;const el=hiding();if(el){startHiding(el);return again();}}
     if(pose==='walk'){
       const name=outfit()+'_walk';
       if(time-moved>700){turnFront(1.6);return again();}
@@ -150,8 +243,8 @@
     // He is already on stage in the live scenes, so the guide steps aside.
     const busy=[...document.querySelectorAll('.set-scene')].some(n=>{const r=n.getBoundingClientRect();return r.top<height*.62&&r.bottom>height*.5;});
     const visible=!off&&started&&ready()&&hero.bottom<height*.55&&!busy;
-    if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{bubble.classList.remove('is-on');hush();}}
-    aim(height);
+    if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{stopHiding();bubble.classList.remove('is-on');hush();}}
+    aim(height);if(hide) return;
     const from=hero.top+scrollY+hero.height*.6,to=document.documentElement.scrollHeight-height,progress=Math.max(0,Math.min(1,(scrollY-from)/(to-from)));
     const left=width*(small.matches?.74:.84),right=width-(small.matches?cell*.3:88+cell*.3);
     const center=left+(right-left)*progress;
@@ -162,6 +255,7 @@
   function begin(){if(started||off||!brick) return;started=true;brick.onReady(place);}
   addEventListener('scroll',()=>{
     const delta=scrollY-y;y=scrollY;place();if(delta) hurry(delta);if(!shown||!delta) return;
+    if(hide){moved=performance.now();if(!hide.out)hide.out=.001;return wake();}
     if(!reduced.matches&&Math.abs(delta)<innerHeight){
       travel+=Math.abs(delta);moved=performance.now();back=delta<0;
       if(!queue.length&&!now&&act===goal&&pose==='front'&&ready()){walked=travel/13;turnWalk();}
@@ -212,7 +306,7 @@
   document.addEventListener('portfolio:sound',event=>{if(!event.detail)hush();});
   document.addEventListener('portfolio:language',hush);
   addEventListener('pagehide',hush);
-  addEventListener('resize',place,{passive:true});
+  addEventListener('resize',()=>{stopHiding();place();},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;hush();}else wake();});
   // Artwork waits until the entrance film is over and the page has settled.
   const settle=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(begin,{timeout:1500});

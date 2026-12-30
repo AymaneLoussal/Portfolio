@@ -59,6 +59,9 @@
   touch:t=>{const v=.9+Math.random()*.2;tone(t,.13,'sine',165*v,62,.62);noise(t,.028,'bandpass',1500*v,800,.9,.3,.001);noise(t+.01,.09,'lowpass',420,160,.7,.24);},
   // Panting: air drawn in, then pushed out.
   breath:t=>{noise(t,.3,'bandpass',900,1700,1.1,.2,.16);noise(t+.36,.42,'bandpass',1300,480,.9,.34,.07);},
+  // Printer: motor pulls the sheet one line further; then the crackle of a fold.
+  feed:t=>{noise(t,.1,'bandpass',1700,2300,3,.2,.012);tone(t,.09,'sawtooth',138,164,.05);noise(t+.1,.014,'bandpass',3100,2500,3,.16,.001);},
+  paper:t=>{for(let i=0;i<6;i++){const at=t+i*.07+Math.random()*.03;noise(at,.05,'highpass',2400+Math.random()*1800,3800,.6,.16,.003);}},
   key:t=>{const p=.85+Math.random()*.35;noise(t,.014,'bandpass',3000*p,2300*p,2.4,.16,.001);tone(t,.022,'triangle',480*p,300*p,.04);},
   lid:t=>{noise(t,.16,'bandpass',700,1500,1.2,.12,.08);noise(t+.17,.02,'bandpass',2600,1900,2,.28,.001);tone(t+.17,.05,'sine',260,140,.14);}
  };

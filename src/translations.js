@@ -418,5 +418,18 @@ window.portfolioTranslations = {
   "Hey, I’m Aymane. Welcome!": "Bonjour, moi c’est Aymane. Bienvenue !",
   "Watch this!": "Regardez ça !",
   "How do I look?": "Alors, le costume ?",
-  "Eyes on the ball!": "Ne quittez pas le ballon des yeux !"
+  "Eyes on the ball!": "Ne quittez pas le ballon des yeux !",
+  "Print my CV": "Imprimer mon CV",
+  "Print again": "Imprimer à nouveau",
+  "Ready to print": "Prête à imprimer",
+  "Printing…": "Impression…",
+  "Your copy is ready. Click the page to read it.": "Votre exemplaire est prêt. Cliquez sur la page pour la lire.",
+  "Want it on paper? Click, I’ll print it.": "Vous le voulez sur papier ? Cliquez, je l’imprime.",
+  "Want my CV? Click, it’s yours.": "Vous voulez mon CV ? Cliquez, il est à vous.",
+  "Want to try it? Click, it’s live.": "Envie de tester ? Cliquez, c’est en ligne.",
+  "Curious about the code? Click, it’s all there.": "Curieux du code ? Cliquez, tout est là.",
+  "A project in mind? Click, write to me.": "Un projet en tête ? Cliquez, écrivez-moi.",
+  "Want to see inside? Click, I’ll open it.": "Envie de voir l’intérieur ? Cliquez, je vous l’ouvre.",
+  "Want to see more? Click, I’ll follow you.": "Envie d’en voir plus ? Cliquez, je vous suis.",
+  "Go on, click… or I will!": "Allez, cliquez… ou c’est moi qui le fais !"
 };
