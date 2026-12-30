@@ -241,7 +241,7 @@
   function place(){
     const height=innerHeight,width=innerWidth,cell=root.offsetWidth,hero=document.getElementById('home').getBoundingClientRect();
     // He is already on stage in the live scenes, so the guide steps aside.
-    const busy=[...document.querySelectorAll('.set-scene')].some(n=>{const r=n.getBoundingClientRect();return r.top<height*.62&&r.bottom>height*.5;});
+    const busy=[...document.querySelectorAll('.set-scene,.tech-stage:not([hidden])')].some(n=>{const r=n.getBoundingClientRect();return r.top<height*.62&&r.bottom>height*.5;});
     const visible=!off&&started&&ready()&&hero.bottom<height*.55&&!busy;
     if(visible!==shown){shown=visible;root.classList.toggle('is-on',shown);root.inert=!shown;if(shown)wake();else{stopHiding();bubble.classList.remove('is-on');hush();}}
     aim(height);if(hide) return;

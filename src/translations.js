@@ -431,5 +431,15 @@ window.portfolioTranslations = {
   "A project in mind? Click, write to me.": "Un projet en tête ? Cliquez, écrivez-moi.",
   "Want to see inside? Click, I’ll open it.": "Envie de voir l’intérieur ? Cliquez, je vous l’ouvre.",
   "Want to see more? Click, I’ll follow you.": "Envie d’en voir plus ? Cliquez, je vous suis.",
-  "Go on, click… or I will!": "Allez, cliquez… ou c’est moi qui le fais !"
+  "Go on, click… or I will!": "Allez, cliquez… ou c’est moi qui le fais !",
+  "Whole city": "Toute la ville",
+  "Light up a project": "Éclairer un projet",
+  "This portfolio": "Ce portfolio",
+  "Every project": "Tous les projets",
+  "used in every project": "utilisé dans tous mes projets",
+  "used in {list}": "utilisé dans {list}",
+  "in my toolbox": "dans ma boîte à outils",
+  "{p} is built with {list}.": "{p} est construit avec {list}.",
+  "Every building is a technology. The more projects use it, the taller it is.": "Chaque immeuble est une technologie. Plus il est haut, plus de projets l’utilisent.",
+  "7 technologies": "7 technologies"
 };
