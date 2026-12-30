@@ -63,7 +63,7 @@
     moon=new T.Mesh(new T.CircleGeometry(2.1,48),new T.MeshBasicMaterial({color:0xfff3d8,toneMapped:false,fog:false}));const mh=new T.Mesh(new T.PlaneGeometry(17,17),glow('#8fa8ff',.5));mh.position.z=-.1;moon.add(mh);moon.position.set(21,17,-60);scene.add(moon);
     names();
   }
-  let moon;const cars=[];
+  let moon,built=false;const cars=[];
   function makeCar(i,wide){const g=new T.Group(),c=mat(['#d8382b','#f0b81a','#2a62d0','#f1ece0','#2f9b45'][i]),b=new T.Mesh(new T.BoxGeometry(1.05,.3,.56),c),r=new T.Mesh(new T.BoxGeometry(.5,.24,.5),mat('#141821'));b.position.y=.32;r.position.set(-.06,.58,0);b.castShadow=true;g.add(b,r);
     for(const x of [-.32,.32])for(const z of [-.27,.27]){const w=new T.Mesh(new T.CylinderGeometry(.14,.14,.1,14),mat('#0b0c10'));w.rotation.x=Math.PI/2;w.position.set(x,.17,z);g.add(w);}
     const way=i%2?-1:1,f=new T.Mesh(new T.PlaneGeometry(2.6,1.1),glow('#fff0c8',.8)),k=new T.Mesh(new T.BoxGeometry(.04,.1,.46),new T.MeshBasicMaterial({color:0xff3a2a,toneMapped:false})),l=new T.Mesh(new T.BoxGeometry(.04,.1,.46),new T.MeshBasicMaterial({color:0xfff4d0,toneMapped:false}));f.rotation.x=-Math.PI/2;f.position.set(1.6,.09,0);k.position.set(-.54,.36,0);l.position.set(.54,.36,0);g.add(f,k,l);
@@ -129,7 +129,7 @@
     live(dt);
   }
   function frame(now){raf=0;if(!on||document.hidden) return;if(now-then<30) return wake();const dt=Math.min(.08,(now-then)/1000);then=now;step(dt);brick.render(ctx,stage.clientWidth,stage.clientHeight,scene,cam);if(!reduced||hold) wake();}
-  function wake(){if(on&&!raf&&brick.ready&&all.length) raf=requestAnimationFrame(frame);}
+  function wake(){if(on&&!raf&&built) raf=requestAnimationFrame(frame);}
 
   const ray=new T.Raycaster(),point=new T.Vector2();
   function under(e){if(!all.length) return null;const q=canvas.getBoundingClientRect();point.set((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2);ray.setFromCamera(point,cam);const h=ray.intersectObjects([hero,...all.map(u=>u.body),...all.map(u=>u.sign)]).filter(x=>x.object!==hero||Math.abs(x.uv.x-.5)<.15&&x.uv.y<.75)[0];return h?h.object===hero?'he':h.object.userData.u:null;}
@@ -151,9 +151,9 @@
     const warm=new T.DirectionalLight(0xffa860,.7);warm.position.set(16,6,10);scene.add(sun,warm,new T.HemisphereLight(0x7f92e8,0x3a2616,1.1));
     new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting)) return;o.disconnect();
       // The signs are fetched, and the city built, only when the visitor comes near.
-      const image=new Image();image.onload=()=>document.fonts.ready.then(()=>{signs=new T.Texture(image);signs.encoding=T.sRGBEncoding;signs.anisotropy=8;build();character();fit();window.cityTest={all,choose,go,skip:()=>all.forEach(u=>{u.delay=0;u.grow=1;u.blink=0;}),state:()=>({project,zoomed,zone,x:he.x}),spot:n=>{const u=all.find(q=>q.name===n),v=u.g.position.clone();v.y+=u.h*.6;v.project(cam);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}};wake();});image.src='assets/tech/neon.webp';},{rootMargin:'800px 0px'}).observe(stage);
+      const image=new Image();image.onload=()=>document.fonts.ready.then(async()=>{signs=new T.Texture(image);signs.encoding=T.sRGBEncoding;signs.anisotropy=8;build();character();await brick.warm(scene,cam);built=true;fit();window.cityTest={all,choose,go,skip:()=>all.forEach(u=>{u.delay=0;u.grow=1;u.blink=0;}),state:()=>({project,zoomed,zone,x:he.x}),spot:n=>{const u=all.find(q=>q.name===n),v=u.g.position.clone();v.y+=u.h*.6;v.project(cam);const r=canvas.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}};wake();});image.src='assets/tech/neon.webp';},{rootMargin:'800px 0px'}).observe(stage);
     new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;then=performance.now();wake();},{threshold:.05}).observe(stage);
     new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){seen=true;o.disconnect();}},{threshold:.35}).observe(stage);
-    tell();dispatchEvent(new Event('resize'));
+    tell();brick.relayout();
   });
 })();

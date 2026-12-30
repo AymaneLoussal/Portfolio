@@ -16,7 +16,8 @@
   function loop(section,paint){const cv=$('canvas',section),ctx=cv.getContext('2d');let on=false,raf=0,then=0;const f=now=>{raf=0;if(!on||document.hidden)return;raf=requestAnimationFrame(f);if(now-then<28)return;const dt=Math.min(.06,(now-then)/1000);then=now;paint(ctx,cv.clientWidth,cv.clientHeight,dt);};const go=()=>{if(on&&!raf){then=performance.now();raf=requestAnimationFrame(f);}};new IntersectionObserver(e=>{on=e[0].isIntersecting;go();},{threshold:.05}).observe(section);document.addEventListener('visibilitychange',go);return cv;}
 
 // One scene in trouble never takes the others, or the page, with it.
-  function start(){for(const [id,run] of [['#screens',screens],['#penalty',penalty],['#wall',wall]]){if($(id))try{run();}catch(error){console.error(error);$(id).remove();}}window.scenesReady=true;}
+  // Each is built only when the visitor comes near it.
+  function start(){const jobs=[['#screens',screens],['#penalty',penalty],['#wall',wall]].filter(([id])=>$(id)),build=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)return;build.unobserve(e.target);const run=jobs.find(([id])=>e.target.matches(id))[1];try{run();}catch(error){console.error(error);e.target.remove();}}),{rootMargin:'160% 0px'});jobs.forEach(([id])=>build.observe($(id)));window.scenesReady=true;}
 
   // ------------------------------------------------ 1. The visitors' wall
   function wall(){

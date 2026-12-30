@@ -5,7 +5,9 @@
   let root=document.getElementById('story');
   const waiting=[];
   // Shared with the guide and the desk scene; they show a still picture, or nothing, until this is ready.
-  const brick=window.brick={ready:false,failed:false,onReady(f){this.ready?f():waiting.push(f);}};
+  const brick=window.brick={ready:false,failed:false,onReady(f){this.ready?f():waiting.push(f);},
+    // Several parts unfold at once; the page is measured again only once for all of them.
+    relayout(){clearTimeout(this.again);this.again=setTimeout(()=>dispatchEvent(new Event('resize')),80);}};
   const canvas=root?.querySelector('canvas')||document.createElement('canvas'),part=q=>root?.querySelector(q);
   const stage=part('.story-stage'),end=part('.story-end'),name=part('.story-name'),hint=part('.story-hint'),labels=root?[...root.querySelectorAll('[data-from]')]:[];
   const KEY='portfolio-story-v1';let seenBefore=false;try{seenBefore=sessionStorage.getItem(KEY)==='seen';}catch{}
@@ -35,18 +37,22 @@
 
   let R;
   try{R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});}catch{fail();return;}
-  R.setClearColor(0,0);
+  R.setClearColor(0,0);R.debug.checkShaderErrors=false;
+  // Shaders are prepared in the background; the first picture waits for them instead of freezing the page.
+  const breath=()=>new Promise(done=>setTimeout(done));
+  brick.warm=async(sc,cam)=>{const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile');R.compile(sc,cam);if(!ext)return;const mine=R.info.programs.map(p=>p.program),until=performance.now()+6000;
+    while(performance.now()<until&&mine.some(p=>gl.isProgram(p)&&!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)))await new Promise(done=>setTimeout(done,40));};
   R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1;R.physicallyCorrectLights=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   const scene=new T.Scene();scene.background=new T.Color(0x07080b);
   const camera=new T.PerspectiveCamera(30,1,.3,220);
   const uLink={value:[]},uFrame={value:0},uWear={value:0},uBones={value:[]};
 
   // Soft studio cards for the shine on the plastic.
-  (()=>{const s=new T.Scene();s.background=new T.Color(.016,.018,.022);
+  const studio=()=>{const s=new T.Scene();s.background=new T.Color(.016,.018,.022);
     const card=(x,y,z,w,h,r,g,b)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(r,g,b),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);};
     card(-7,-15,9,7,7,9,8.4,7.6);card(9,-18,0,8,8,2.2,2.4,2.7);card(-8,5,12,3,3,20,16,13);card(8,5,12,3,3,16,17,20);card(0,0,14,6,6,5,4.8,4.6);card(-14,-13,3,4,5,1.8,1.7,1.6);
     for(const x of [-24,-8,8,24])card(x,9,3,.5,18,9,6.5,4);
-    const p=new T.PMREMGenerator(R);const e=p.fromScene(s,.012).texture;scene.environment=e;p.dispose();})();
+    const p=new T.PMREMGenerator(R);const e=p.fromScene(s,.012).texture;scene.environment=e;p.dispose();};
 
   // Every brick keeps its own colour, bones and moment of change.
   function material(kind,scale,opts={}){
@@ -112,6 +118,11 @@
   }
 
   async function unpack(url){const res=await fetch(url);if(!res.ok)throw new Error(url);return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
+  // Work waits for a quiet moment.
+  const calm=()=>new Promise(done=>window.requestIdleCallback?requestIdleCallback(done,{timeout:1200}):setTimeout(done,60));
+  // The still picture behind the canvas is his first pose. The live scene takes over at the visitor's first move.
+  let stirred=false;const stir=()=>{if(stirred)return;stirred=true;wake();};
+  for(const type of ['pointermove','pointerdown','touchstart','wheel','keydown','scroll'])addEventListener(type,stir,{once:true,passive:true,capture:true});
   async function load(){
     const [buf,extra]=await Promise.all([unpack('assets/story/story.bin'),unpack('assets/story/poses.bin')]);
     {const n=new Uint32Array(extra,0,1)[0],h=JSON.parse(new TextDecoder().decode(new Uint8Array(extra,4,n)));P={};for(const k in h)P[k]={n:h[k][1],w:h[k][2],d:new Float32Array(extra,4+n+h[k][0],h[k][1]*h[k][2])};}
@@ -125,8 +136,9 @@
       if(h.morph){const ib=new T.InterleavedBuffer(arr(h.morph),9);[0,1,2].forEach(i=>g.setAttribute('aM'+i,new T.InterleavedBufferAttribute(ib,3,i*3)));}
       return g;};
     uBones.value=H.bones.map(()=>new T.Matrix4());while(uBones.value.length<21)uBones.value.push(new T.Matrix4());
-    const gb=geo('c_body'),gf=geo('c_face'),go=geo('o_ball');mesh('body',gb,400,actor);mesh('face',gf,400,actor,false);parts.ball=mesh('part',go,400,actor);buildGuide(gb,gf,go);
-    mesh('part',geo('s_set'),250,scene,false,.1,true);mesh('part',geo('s_desk'),250,desk);parts.chair=mesh('part',geo('o_chair'),400,desk);parts.lid=mesh('part',geo('o_lid'),400,desk);turn.add(desk);
+    if(root&&!stirred)await calm();size();await breath();studio();
+    await breath();const gb=geo('c_body'),gf=geo('c_face'),go=geo('o_ball');await breath();mesh('body',gb,400,actor);mesh('face',gf,400,actor,false);parts.ball=mesh('part',go,400,actor);buildGuide(gb,gf,go);
+    await breath();mesh('part',geo('s_set'),250,scene,false,.1,true);await breath();mesh('part',geo('s_desk'),250,desk);parts.chair=mesh('part',geo('o_chair'),400,desk);parts.lid=mesh('part',geo('o_lid'),400,desk);turn.add(desk);
     const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(H.screen.flat(),3));sg.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));sg.setIndex([0,1,2,0,2,3]);codeTex=new T.CanvasTexture(code);codeTex.anisotropy=8;codeTex.encoding=T.sRGBEncoding;
     parts.screen=new T.Mesh(sg,new T.MeshBasicMaterial({map:codeTex,side:T.DoubleSide,toneMapped:false}));parts.lid.add(parts.screen);
     // Studs and small plates: one brick each, drawn many times.
@@ -134,16 +146,16 @@
       const b=round?new T.CylinderGeometry(.5,.5,1,small?10:16):new T.BoxGeometry(1,1,1);if(round)b.rotateX(Math.PI/2);
       const g=new T.InstancedBufferGeometry();g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('normal',b.attributes.normal);g.instanceCount=rows.length;
       const a=(n,s,f)=>{const d=new Float32Array(rows.length*s);rows.forEach((r,i)=>d.set(f(I.subarray(r*13,r*13+13)),i*s));g.setAttribute(n,new T.InstancedBufferAttribute(d,s));};
-      a('iPos',3,r=>[r[0],r[1],r[2]]);a('iSize',3,r=>round?[r[3],r[4],r[5]]:[r[3]*.975,r[4]*.975,r[5]]);a('aCol',4,r=>[...[r[6],r[7],r[8]].map(c=>Math.pow(clamp(c),1/2.2)),r[9]]);a('aSwap',2,r=>[r[11],r[12]]);mesh('inst',g,1,scene,false,.12);}
-    lights();ready=true;if(root){size();root.classList.add('is-ready');wake();}
-    brick.ready=true;waiting.splice(0).forEach(f=>f());
+      a('iPos',3,r=>[r[0],r[1],r[2]]);a('iSize',3,r=>round?[r[3],r[4],r[5]]:[r[3]*.975,r[4]*.975,r[5]]);a('aCol',4,r=>[...[r[6],r[7],r[8]].map(c=>Math.pow(clamp(c),1/2.2)),r[9]]);a('aSwap',2,r=>[r[11],r[12]]);mesh('inst',g,1,scene,false,.12);await breath();}
+    lights();if(root){await brick.warm(scene,camera);await breath();}ready=true;wake();
+    brick.ready=true;for(const f of waiting.splice(0)){f();await breath();}
   }
 
   const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new V(),v1=new V(),v2=new V(),m0=new T.Matrix4(),one=new V(1,1,1);
   function pose(k,f,at=0){const {w,d}=A[k],i=Math.floor(f),j=Math.min(i+1,948),t=f-i,a=i*w+at,b=j*w+at;v0.fromArray(d,a).lerp(v1.fromArray(d,b),t);q0.fromArray(d,a+3).slerp(q1.fromArray(d,b+3),t);}
   const val=(k,f,at)=>{const {w,d}=A[k],i=Math.floor(f),j=Math.min(i+1,948);return mix(d[i*w+at],d[j*w+at],f-i);};
   const turnYaw=()=>yaw;
-  let W=0,HH=0,frame=FIRST,yaw=0,spin=0,drag=null,raf=0,last=0,slow=0,ratio=Math.min(devicePixelRatio||1,small?1.6:1.75),seen=true,turned=0;
+  let live=false,W=0,HH=0,frame=FIRST,yaw=0,spin=0,drag=null,raf=0,last=0,slow=0,ratio=Math.min(devicePixelRatio||1,small?1.6:1.75),seen=true,turned=0;
   // Bones and face come from the film, or from one of the extra movements.
   const hips=new V(),pv=new V(),head=new T.Matrix4(),hm=new T.Matrix4(),he=new T.Euler(0,0,0,'ZXY');
   function dress(f,src,at,look){
@@ -291,10 +303,10 @@
     if(!drag){yaw+=spin*dt;spin*=Math.exp(-dt*2.6);if(Math.abs(spin)<.01)spin=0;
       // As soon as the story moves on, he faces his own way again.
       const near=Math.round(yaw/(2*Math.PI))*2*Math.PI,pull=clamp(Math.abs(d)/12)*4+(frame>820?6:0);yaw=near+(yaw-near)*Math.exp(-dt*pull);}
-    sounds(before,frame);draw(frame);
+    sounds(before,frame);draw(frame);if(!live){live=true;root?.classList.add('is-ready');}
     if(seen&&(frame!==goal||drag||spin||(Math.abs(yaw%(2*Math.PI))>.001&&frame>890)))wake();
   }
-  function wake(){if(root&&ready&&!raf&&!document.hidden)raf=requestAnimationFrame(tick);}
+  function wake(){if(root&&ready&&stirred&&!raf&&!document.hidden)raf=requestAnimationFrame(tick);}
   function size(){if(!root)return;W=stage.clientWidth;HH=stage.clientHeight;R.setPixelRatio(ratio);R.setSize(W,HH,false);wake();}
   const on=()=>{if(!root)return;const r=root.getBoundingClientRect(),s=r.bottom>innerHeight*.35;document.documentElement.classList.toggle('story-on',s);if(!s)document.dispatchEvent(new Event('portfolio:hero-reveal'));seen=r.bottom>0;if(seen)wake();};
   addEventListener('scroll',on,{passive:true});addEventListener('resize',()=>{if(ready){bw=0;size();}});document.addEventListener('visibilitychange',wake);

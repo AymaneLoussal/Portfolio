@@ -94,7 +94,7 @@
     scene.environment=brick.env();
     const add=(c,p,x,y,z,shadow)=>{const l=new T.SpotLight(c,1,0,.6,.8,2);l.color.multiplyScalar(p);l.position.set(x,y,z);if(shadow){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=8;l.shadow.camera.far=45;l.shadow.bias=-.0008;l.shadow.normalBias=.03;l.shadow.radius=5;}scene.add(l);};
     add(0xfff1dd,520,-6,10,17,true);add(0xffb066,700,10,8,-6);add(0x86dcff,220,-12,2,5);add(0xffffff,150,8,1,18);
-    root.hidden=false;root.closest('.cv-desk').classList.add('has-printer');dispatchEvent(new Event('resize'));
+    root.hidden=false;root.closest('.cv-desk').classList.add('has-printer');brick.relayout();
     new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;then=performance.now();wake();},{threshold:.05}).observe(root);
     const early=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){close=true;page(document.documentElement.lang);early.disconnect();}},{rootMargin:'900px 0px'});early.observe(root);
     window.printerTest={state:()=>state,go:(s,at)=>{go(s);t=at;}};

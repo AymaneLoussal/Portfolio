@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "npm run build && node scripts/export.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/assets/(fonts|set|tech|responsive|story|film|guide|factoryflow|factorypulse|ftmball|ToolShare|aetherion)/(.*)",
+      "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=2592000"}]
+    }
+  ]
 }
