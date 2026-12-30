@@ -170,7 +170,7 @@
     camera.aspect=asp;camera.fov=2*Math.atan(t2)*180/Math.PI;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     // On narrow screens the view follows him sideways.
     if(asp<1.2){v2.set(hx,hy,5).project(camera);camera.projectionMatrix.elements[8]+=v2.x*(1-push)*smooth((1.2-asp)/.3)*.9;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}
-    R.setScissorTest(false);R.setViewport(0,0,W,HH);R.render(scene,camera);
+    R.setScissorTest(false);R.setViewport(0,0,W,HH);R.render(scene,camera);hold();
     end.style.opacity=clamp((f-938)/8);
     name.style.opacity=1-smooth((f-70)/40);name.style.visibility=f>112?'hidden':'visible';
     for(const l of labels){const a=+l.dataset.from,b=+l.dataset.to;l.style.opacity=smooth((f-a)/8)*(1-smooth((f-b+8)/8));}
@@ -194,6 +194,12 @@
     for(const [f,k] of CUES)if(f>lo&&f<=hi&&now-quiet>38){quiet=now;S.effect(k);}
   }
 
+  // Too fast in the opening as well: he calls out, right above his head.
+  const bubble=part('.story-bubble');let calling=0;
+  document.addEventListener('portfolio:hurry',e=>{if(!bubble||!root||!document.documentElement.classList.contains('story-on')||frame>860)return;bubble.textContent=e.detail;calling=performance.now()+2600;bubble.classList.add('is-on');wake();setTimeout(()=>{if(performance.now()>calling-60)bubble.classList.remove('is-on');},2620);});
+  const tipOf=new V();
+  function hold(){if(!bubble||performance.now()>calling)return;const k=H.bones.indexOf('head');tipOf.set(...H.pivots[k]).applyMatrix4(uBones.value[k]);tipOf.z+=3.1;tipOf.applyMatrix4(actor.matrixWorld).project(camera);const x=clamp((tipOf.x+1)/2*W,120,W-120),y=clamp((1-tipOf.y)/2*HH,96,HH-160);bubble.style.transform=`translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;}
+
   // ---- Guide: the same character on his own, transparent, in the light of the world he is in.
   const G={scene:new T.Scene(),turn:new T.Group(),actor:new T.Group(),cam:new T.PerspectiveCamera(2*Math.atan(8.5/60)*180/Math.PI,1,20,110),lights:{}};
   const TINT={home:[[1,.94,.86],[.62,.6,1],[.55,.85,1]],modeling:[[1,.92,.82],[1,.8,.58],[1,.86,.7]],football:[[.96,.97,1],[.75,.9,1],[.8,1,.9]]};TINT.development=TINT.contact=TINT.home;
@@ -203,7 +209,19 @@
     for(const [n,w,x,y,z] of [['key',3300,-5.5,-12,20],['left',2900,-8,4.8,19],['right',2900,8,4.3,19],['fill',1050,8,-18.2,5],['legs',900,10,-8.2,3]]){const l=new T.SpotLight(0xffffff,1,0,n==='key'?.62:1.2,.7,2);l.position.set(x,y,z);l.target.position.set(0,0,5);l.userData.w=w/Math.PI;if(n==='key'){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=8;l.shadow.camera.far=45;l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.radius=6;}G.scene.add(l,l.target);G.lights[n]=l;}
   }
   // clip: film frame of picture 0, frames per picture, outfit frame (null = as in the film), ball
-  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600]};
+  // Drops of sweat: small clear bricks that fly off while he catches his breath.
+  const drops=[];
+  function sweat(power,time){
+    if(!drops.length){const g=new T.CylinderGeometry(.25,.25,.24,16),m=new T.MeshStandardMaterial({color:0x4fb8e8,roughness:.08,transparent:true,opacity:.88});for(let i=0;i<7;i++){const d=new T.Mesh(g,m);d.rotation.x=Math.PI/2;d.castShadow=true;G.turn.add(d);drops.push(d);}}
+    drops.forEach((d,i)=>{const u=(time*1.25+i/7)%1,side=i%2?1:-1,out=1.25+u*(1.3+i%3*.5);d.visible=power>.02;d.position.set(G.head.x+side*out,G.head.y-.35-u*.5,G.head.z+1+u*2.4-u*u*6.4);d.rotation.set(1.5+u*5,u*4*side,0);d.scale.setScalar(power*Math.sin(Math.PI*Math.min(1,u*1.05)));});
+  }
+  // Moves without a jump from whatever he was doing into the tired pose, and out of it again.
+  const count=()=>H.bones.length,shot={p:[],q:[],ball:new V()},prior={p:[],q:[],ball:new V(),clip:''};
+  const mp=new V(),mq=new T.Quaternion(),ms=new V(),pivot=new V();
+  function readPose(o,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);(o.p[k]=o.p[k]||new V()).copy(pivot).applyMatrix4(uBones.value[k]);o.p[k].x-=cx;o.p[k].y-=cy;(o.q[k]=o.q[k]||new T.Quaternion()).copy(mq);}}
+  function mixPose(o,w,cx,cy){for(let k=0;k<count();k++){pivot.fromArray(H.pivots[k]);uBones.value[k].decompose(mp,mq,ms);mp.copy(pivot).applyMatrix4(uBones.value[k]);v0.copy(o.p[k]);v0.x+=cx;v0.y+=cy;mp.lerp(v0,w);mq.slerp(o.q[k],w);uBones.value[k].compose(mp,mq,one).multiply(m0.makeTranslation(-pivot.x,-pivot.y,-pivot.z));}}
+  const REST={dev:554,suit:138,kit:225},WEAR={dev:600,suit:100,kit:300};
+  const CLIP={dev_turn:[554,2,600],dev_walk:[45,2,600],suit_walk:[45,2,100],suit_turn:[84,3,100],suit_dev:[178,2,'mix'],suit_kit:[178,2,null,1],kit_juggle:[225,2,null,1],kit_trick:[349,2,null,1],kit_dev:[458,2,null,1],suit_spin:[178,2,100],dev_flip:[470,2,600],dev_wave:['wave',2,600],tired:['tired',1,600]};
   const hipAt=(f,k)=>{let s=0,n=0;for(let d=-8;d<=8;d+=2){const w=9-Math.abs(d);s+=w*val('bones',clamp(f+d,0,947),k);n+=w;}return s/n;};
   let bw=0,bh=0,ratio2=Math.min(devicePixelRatio||1,1.75);
   function room(w,h){   // the hidden canvas is only ever enlarged
@@ -216,16 +234,29 @@
     R.setViewport(0,0,vw,vh);R.setScissor(0,0,vw,vh);R.setScissorTest(true);R.clear();render(w/h);R.setScissorTest(false);
     ctx.clearRect(0,0,pw,ph);ctx.drawImage(canvas,0,canvas.height-Math.floor(vh*k),Math.floor(vw*k),Math.floor(vh*k),0,0,pw,ph);
   }
-  brick.guide=(ctx,size,{clip,index,yaw=0,look,blink=0,world='home'})=>{
-    const [g0,st,wear,ball]=CLIP[clip],wave=g0==='wave',f=wave?550:g0+index*st;
+  brick.guide=(ctx,size,{clip,index,yaw=0,look,blink=0,world='home',outfit='dev',clock=0})=>{
+    const tired=clip==='tired',[g0,st,wear0,ball0]=CLIP[clip],wear=tired?WEAR[outfit]:wear0,ball=tired?outfit==='kit':ball0,wave=typeof g0==='string',f=wave?550:g0+index*st;
     // Drawn at least twice as fine as the screen, for clean brick edges.
     const room2=root&&W?Math.min(W,HH):1e4,k=root&&W?ratio:ratio2,fine=Math.max(1,Math.min(2/k,room2/size)),px=Math.floor(size*fine);
     blit(ctx,px,px,()=>{
       uWear.value=wear==='mix'?1:0;uFrame.value=wear==='mix'?5+index*2:wear??f;
-      dress(f,wave?P.wave:null,wave?Math.min(index*st,40):f,look);if(blink)uFace.value.y=Math.max(uFace.value.y,blink);
+      dress(f,wave?P[g0]:null,wave?Math.min(index*st,P[g0].n-1):f,look);if(blink)uFace.value.y=Math.max(uFace.value.y,blink);
       const walk=clip.endsWith('_walk'),cx=walk?mix(val('bones',45,0),val('bones',71,0),index/13):clip.endsWith('_turn')?hipAt(f,0):1,cy=walk||clip.endsWith('_turn')?hipAt(f,1):hips.y;
+      if(tired){
+        if(prior.clip!=='tired'){for(let k=0;k<count();k++){(shot.p[k]=shot.p[k]||new V()).copy(prior.p[k]||v0.set(0,0,0));(shot.q[k]=shot.q[k]||new T.Quaternion()).copy(prior.q[k]||q0.identity());}shot.ball.copy(prior.ball);shot.has=!!prior.clip;}
+        const into=1-smooth(index/9),out=smooth((index-119)/12);
+        if(into>0&&shot.has)mixPose(shot,into,cx,cy);
+        if(out>0){const keep=uBones.value.map(m=>m.clone()),f0=REST[outfit],fx=uFace.value.clone();dress(f0,null,f0);const rx=outfit==='kit'?1:hipAt(f0,0),ry=outfit==='kit'?hips.y:hipAt(f0,1);readPose(G.rest=G.rest||{p:[],q:[]},rx,ry);uBones.value.forEach((m,k)=>m.copy(keep[k]));uFace.value.lerp(fx,1-out);mixPose(G.rest,out,cx,cy);}
+      }
+      readPose(prior,cx,cy);prior.clip=clip;
+      {const k=H.bones.indexOf('head');G.head=G.head||new V();G.head.copy(prior.p[k]);sweat(tired?smooth((index-5)/8)*(1-smooth((index-92)/16)):0,clock);}
       G.turn.position.set(0,0,0);G.turn.rotation.z=yaw;G.actor.position.set(-cx,-cy,0);
-      G.ball.visible=!!ball;if(ball){pose('ball',f);G.ball.position.copy(v0);G.ball.quaternion.copy(q0);}
+      G.ball.visible=!!ball;if(ball){
+        pose('ball',tired?REST.kit:f);G.ball.quaternion.copy(q0);
+        // Out of breath he lets the ball drop and roll to a stop, then flicks it up again.
+        if(tired){const t=index/24,fall=Math.min(1,t/.42),up=smooth((index-121)/10),h=shot.ball.z||4;v1.set(3.5+Math.min(.5,t*.5),-1.7,.86);const z=t<.42?mix(h,.86,fall*fall):.86+Math.abs(Math.sin((t-.42)*7))*1.3*Math.exp(-(t-.42)*4.2);v2.set(mix(shot.ball.x+cx,v1.x+cx-1,smooth(fall)),mix(shot.ball.y+cy,v1.y+cy,smooth(fall)),z);v2.lerp(v0,up);G.ball.position.copy(v2);}
+        else G.ball.position.copy(v0);
+        prior.ball.set(G.ball.position.x-cx,G.ball.position.y-cy,G.ball.position.z);}
       const t=TINT[world]||TINT.home;for(const n in G.lights){const l=G.lights[n],c=t[n==='left'?1:n==='right'?2:0],w=l.userData.w;l.color.setRGB(c[0]*w,c[1]*w,c[2]*w);}
       const a=16*Math.PI/180;G.cam.up.set(0,0,1);G.cam.position.set(60*Math.sin(a),-60*Math.cos(a),9.55);G.cam.lookAt(0,0,7.35);R.render(G.scene,G.cam);});
   };

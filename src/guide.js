@@ -6,31 +6,38 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width:760px)');
   const FPS=12,brick=window.brick;
   // Length of each movement, counted at 12 pictures a second; positions in between are interpolated.
-  const CLIPS=/*CLIPS*/{"dev_flip":34,"dev_turn":24,"dev_walk":13,"dev_wave":20,"kit_dev":40,"kit_juggle":15,"kit_trick":15,"suit_dev":20,"suit_kit":24,"suit_spin":20,"suit_turn":19,"suit_walk":13}/*END*/;
+  const CLIPS=/*CLIPS*/{"dev_flip":34,"dev_turn":24,"dev_walk":13,"dev_wave":20,"kit_dev":40,"kit_juggle":15,"kit_trick":15,"suit_dev":20,"suit_kit":24,"suit_spin":20,"suit_turn":19,"suit_walk":13,"tired":132}/*END*/;
   // He changes as the next world's colour takes over the screen.
   const gates=['editorial','stadium','reconnect'].map(name=>document.querySelector('[data-transition="'+name+'"]'));
   const outfits=['dev','suit','kit','dev'];
   const lines=['Scroll, I’ll walk with you.','Time for the runway.','Now, football.','Let’s build something.'];
   // What he says when he is clicked: [hoodie wave, hoodie flip, suit, kit].
   const replies={dev_wave:'Hey, I’m Aymane. Welcome!',dev_flip:'Watch this!',suit_spin:'How do I look?',kit_trick:'Eyes on the ball!'};
+  // Scrolling too fast wears him out.
+  const hurried=['Hey, slow down!','Slow down! I’m running here!','Wait for me!'],breathless=['Phew… let me catch my breath.','I’m so tired…','Okay… one minute, please.'];
   // Sound effects on exact frames of each clip.
   const cues={dev_walk:{0:'step',6:'step'},suit_walk:{0:'step',6:'step'},suit_dev:{2:'whoosh',4:'bricks',7:'bricks',10:'bricks',13:'bricks'},suit_kit:{2:'whoosh',4:'bricks',7:'bricks',10:'bricks',13:'bricks',16:'touch',23:'touch'},suit_spin:{2:'whoosh',15:'step'},
-    kit_dev:{1:'touch',16:'whoosh',18:'bricks',20:'bricks',22:'bricks',26:'land'},dev_flip:{10:'whoosh',20:'land'},kit_trick:{1:'touch',3:'whoosh',14:'touch'},kit_juggle:{0:'touch',7:'touch'}};
+    kit_dev:{1:'touch',16:'whoosh',18:'bricks',20:'bricks',22:'bricks',26:'land'},dev_flip:{10:'whoosh',20:'land'},tired:{6:'breath',24:'breath',42:'breath',60:'breath',78:'breath',121:'step'},kit_trick:{1:'touch',3:'whoosh',14:'touch'},kit_juggle:{0:'touch',7:'touch'}};
   const step=(from,to)=>({'0>1':['suit_dev',true],'1>0':['suit_dev',false],'1>2':['suit_kit',false],'2>1':['suit_kit',true],'2>3':['kit_dev',false],'3>2':['kit_dev',true]})[from+'>'+to];
   const spoken=new Set();
   let act=0,goal=0,pose='front',back=false,wish=false,queue=[],now=null,clock=0,last=0,raf=0,shown=false,off=false,started=false;
-  let y=scrollY,travel=0,walked=0,moved=0,loop=0,trick=0,bubbleTimer=0,cued='',yaw=0,spin=0,grab=null,dragged=false,look=[0,0],aimed=[0,0],blinkAt=2,beat=0,painted=0;
+  let y=scrollY,travel=0,walked=0,moved=0,loop=0,trick=0,bubbleTimer=0,cued={},yaw=0,spin=0,grab=null,dragged=false,rush=[],worn=false,shouted=-1e5,rested=-1e5,ignore=0,tale=0,look=[0,0],aimed=[0,0],blinkAt=2,beat=0,painted=0;
   try{off=localStorage.getItem('portfolio-guide')==='hidden';}catch{}
 
   const ready=()=>!!brick?.ready;
   function draw(name,index,flip,rest){
     if(!ready()) return false;
-    const key=name+Math.floor(index);
-    if(key!==cued){cued=key;if(shown&&!reduced.matches&&cues[name]?.[Math.floor(index)]) window.portfolioSound?.effect(cues[name][Math.floor(index)]);}
+    // Every sound between the last picture and this one, so none is lost on a slow device.
+    const at=Math.floor(index);
+    if(name!==cued.name||at!==cued.at){
+      const from=name===cued.name&&Math.abs(at-cued.at)<10?cued.at:null,way=from===null?0:Math.sign(at-from);let sound=null;
+      for(let i=from===null?at:from+way;;i+=way){sound=cues[name]?.[i]||sound;if(i===at||!way) break;}
+      cued={name,at};if(sound&&shown&&!reduced.matches) window.portfolioSound?.effect(sound);
+    }
     // Walking back up the page he really turns the other way.
     const part=index/(CLIPS[name]-1),away=!flip?0:name==='dev_turn'?part:name==='suit_turn'?1-part:1;
     const wave=t=>t*t*(3-2*t),blink=rest?Math.max(0,1-Math.abs(beat-blinkAt)/.09):0;if(beat>blinkAt+.1) blinkAt=beat+2.2+Math.random()*3.4;
-    brick.guide(ctx,canvas.clientWidth||300,{clip:name,index,yaw:yaw-Math.PI*wave(away),look:rest?look:null,blink,world:document.body.dataset.set||'home'});return true;
+    brick.guide(ctx,canvas.clientWidth||300,{clip:name,index,yaw:yaw-Math.PI*wave(away)-(name==='tired'?.5*wave(Math.min(1,index/12))*(1-wave(Math.max(0,Math.min(1,(index-104)/18)))):0),outfit:outfit(),clock:beat,look:rest?look:null,blink,world:document.body.dataset.set||'home'});return true;
   }
   const outfit=()=>outfits[act];
   function rest(){
@@ -56,21 +63,37 @@
     return list.find(v=>male.test(v.name)&&/natural|online|premium|enhanced/i.test(v.name))||list.find(v=>male.test(v.name))||list.find(v=>v.default)||list[0];
   }
   function hush(){speech?.cancel();root.classList.remove('is-talking');}
-  function speak(text){
+  function speak(text,weary){
     if(!speech||!window.SpeechSynthesisUtterance||!window.portfolioSound?.on()) return;
     hush();
     const lang=document.documentElement.lang==='fr'?'fr':'en',line=new SpeechSynthesisUtterance(text),chosen=voice(lang);
     line.lang=lang==='fr'?'fr-FR':'en-US';if(chosen){line.voice=chosen;line.lang=chosen.lang;}
-    line.pitch=1.12;line.rate=1.04;line.volume=.95;
+    line.pitch=weary?.92:1.12;line.rate=weary?.82:1.04;line.volume=.95;
     line.onstart=()=>root.classList.add('is-talking');line.onend=line.onerror=()=>root.classList.remove('is-talking');
     speech.speak(line);
   }
-  function talk(line){
+  function talk(line,weary){
     const text=document.documentElement.lang==='fr'&&window.portfolioTranslations?.[line]||line;
-    bubble.textContent=text;bubble.classList.add('is-on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('is-on'),3200);speak(text);
+    bubble.textContent=text;bubble.classList.add('is-on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('is-on'),3200);speak(text,weary);
   }
   function say(index){
     if(spoken.has(index)||!shown) return;spoken.add(index);talk(lines[index]);
+  }
+  // Speed over the last moments, in screens per second. Jumps from the menu do not count.
+  function hurry(delta){
+    const now=performance.now();rush.push([now,Math.abs(delta)]);while(rush.length&&now-rush[0][0]>650) rush.shift();
+    if(reduced.matches||now<ignore||!ready()) return;
+    const span=(now-rush[0][0])/1000,speed=rush.reduce((sum,r)=>sum+r[1],0)/innerHeight/Math.max(.35,span),opening=document.documentElement.classList.contains('story-on');
+    if(span<.35||speed<(opening?4.2:small.matches?4.6:3.3)) return;
+    if(!opening&&shown&&now-rested>5000) worn=true;
+    if(now-shouted<6500||(!opening&&!shown)) return;
+    shouted=now;const line=hurried[tale%hurried.length];
+    if(opening){const text=document.documentElement.lang==='fr'&&window.portfolioTranslations?.[line]||line;document.dispatchEvent(new CustomEvent('portfolio:hurry',{detail:text}));speak(text);tale++;}
+    else talk(line);
+  }
+  function collapse(){
+    worn=false;wish=false;turnFront(2.6);loop=0;const line=breathless[tale++%breathless.length];
+    add('tired',false,2,()=>{rested=performance.now();});setTimeout(()=>{if(shown&&now?.name==='tired') talk(line,true);},1100);
   }
   function plan(){
     // Home and contact share an outfit, so a jump between them needs no costume change.
@@ -88,6 +111,9 @@
     if(!grab){yaw+=spin*dt;spin*=Math.exp(-dt*2.6);if(Math.abs(spin)<.02)spin=0;if(time-moved<500){const home=Math.round(yaw/(2*Math.PI))*2*Math.PI;yaw=home+(yaw-home)*Math.exp(-dt*5);}}
     look=look.map((v,i)=>v+(aimed[i]*Math.max(0,Math.cos(yaw))-v)*(1-Math.exp(-dt*6)));
     plan();
+    if(worn&&!queue.length&&!now&&act===goal&&time-moved>260) collapse();
+    // In a hurry again? He pulls himself together faster.
+    if(now?.name==='tired') now.speed=time-moved<200?5:2;
     if(wish&&!queue.length&&!now&&act===goal) perform();
     // Juggling finishes its cycle before anything else starts, so the ball never jumps.
     const juggling=!now&&outfit()==='kit'&&ready()&&!reduced.matches;
@@ -130,9 +156,10 @@
     root.style.setProperty('--x',Math.round(center-cell/2)+'px');
     root.style.setProperty('--bubble',Math.round(Math.min(0,width-center-(small.matches?92:118)))+'px');
   }
+  document.addEventListener('click',event=>{if(event.target.closest?.('a[href^="#"],.story-enter,.story-skip,[data-show-project]')){ignore=performance.now()+2600;rush=[];}},true);
   function begin(){if(started||off||!brick) return;started=true;brick.onReady(place);}
   addEventListener('scroll',()=>{
-    const delta=scrollY-y;y=scrollY;place();if(!shown||!delta) return;
+    const delta=scrollY-y;y=scrollY;place();if(delta) hurry(delta);if(!shown||!delta) return;
     if(!reduced.matches&&Math.abs(delta)<innerHeight){
       travel+=Math.abs(delta);moved=performance.now();back=delta<0;
       if(!queue.length&&!now&&act===goal&&pose==='front'&&ready()){walked=travel/13;turnWalk();}
