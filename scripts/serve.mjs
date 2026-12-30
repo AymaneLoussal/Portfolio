@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 // The wall in this local preview uses a small in-memory stand-in for the online database. It empties when the server stops.
-const memory=new Map(),run=([op,key,...a])=>{const list=memory.get(key)||[];switch(op){case 'LPUSH':memory.set(key,[a[0],...list]);return list.length+1;case 'LTRIM':memory.set(key,list.slice(a[0],a[1]+1));return 'OK';case 'LRANGE':return list.slice(a[0],a[1]+1);case 'GET':return memory.get(key)??null;case 'SET':if(memory.has(key))return null;memory.set(key,a[0]);return 'OK';case 'INCR':memory.set(key,(memory.get(key)||0)+1);return memory.get(key);}};
+const memory=new Map(),table=k=>memory.get(k)||memory.set(k,new Map()).get(k),run=([op,key,...a])=>{switch(op){case 'HSET':table(key).set(a[0],a[1]);return 1;case 'HMGET':return a.map(f=>table(key).get(f)??null);case 'ZADD':{const isNew=!table(key).has(a[1]);table(key).set(a[1],a[0]);return isNew?1:0;}case 'ZCARD':return table(key).size;case 'ZREVRANGE':return [...table(key)].sort((x,y)=>y[1]-x[1]).slice(a[0],a[1]+1).map(x=>x[0]);case 'SET':if(memory.has(key))return null;memory.set(key,a[0]);return 'OK';case 'INCR':memory.set(key,(memory.get(key)||0)+1);return memory.get(key);}};
 if(!process.env.KV_REST_API_URL&&!process.env.NO_WALL){process.env.KV_REST_API_URL='http://127.0.0.1:4173/_memory';process.env.KV_REST_API_TOKEN='local';}
 const {default:bricks}=await import('../api/bricks.mjs');
 const root=process.cwd();

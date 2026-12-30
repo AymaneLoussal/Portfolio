@@ -23,54 +23,71 @@
     const sec=$('#wall'),bubble=$('.say',sec),live=$('.live span',sec),form=$('form',sec),group=new T.Group();
     const COL=['#f0b81a','#d8382b','#2a62d0','#2f9b45','#22aebc','#e8792b','#f1ece0'],W=2.7,H=1.18,D=1.3,N=small?4:6,X0=small?-.2:1.9,Y=1.2;
     const box=new T.BoxGeometry(W-.03,D,H-.03),stud=new T.CylinderGeometry(.3,.3,.2,18);stud.rotateX(Math.PI/2);
-    const mats=Object.fromEntries(COL.map(c=>[c,mat(c)])),list=[];let turnOver=0;
+    const mats=Object.fromEntries(COL.map(c=>[c,mat(c)]));
     function label(name,c){const k=document.createElement('canvas');k.width=320;k.height=128;const g=k.getContext('2d');let s=66;do{g.font=`800 ${s}px "Hanken Grotesk",Arial`;s-=3;}while(g.measureText(name).width>280);g.textAlign='center';g.textBaseline='middle';g.fillStyle=c==='#f1ece0'||c==='#f0b81a'?'#1b1508':'#fff';g.fillText(name,160,68);const t=new T.CanvasTexture(k);t.encoding=T.sRGBEncoding;t.anisotropy=8;return new T.MeshStandardMaterial({map:t,transparent:true,roughness:.4});}
     const slot=i=>{const r=Math.floor(i/N),k=i%N;return new T.Vector3(X0+(k+(r%2?.5:0))*W+W/2,Y,r*H+H/2);};
-    function add(name,c,quick){const g=new T.Group(),b=new T.Mesh(box,mats[c]),i=list.length<N*(small?6:7)?list.length:N*2+(turnOver++%(N*(small?4:5)));b.castShadow=b.receiveShadow=true;g.add(b);for(const x of [-.98,-.33,.33,.98]){const s=new T.Mesh(stud,mats[c]);s.position.set(x,0,H/2+.07);s.castShadow=true;g.add(s);}
-      if(name){const f=new T.Mesh(new T.PlaneGeometry(W-.2,(W-.2)*.4),label(name,c));f.rotation.x=Math.PI/2;f.position.y=-D/2-.006;g.add(f);}const to=slot(i);g.userData={to,t:quick?1:0,from:new T.Vector3(small?1:-7,-2.6,6.5),turn:(Math.random()-.5)*5,name};g.position.copy(to);if(list[i])group.remove(list[i]);group.add(g);list[i]=g;return g;}
-    // Two plain rows carry the wall; every named brick above them is a real visitor.
-    const base=N*2,max=N*(small?6:7),note=$('.note',sec),mineKey='portfolio-brick';let total=0,shared=false,seen=new Set(),act='rest',t=0,mine=null,time=0,look=[0,0],busy=false,asked=0;
-    for(let i=0;i<base;i++) add('',COL[(i*3+Math.floor(i/N)*2)%COL.length],true);
+    function make(name,c,i,quick){const g=new T.Group(),b=new T.Mesh(box,mats[c]);b.castShadow=b.receiveShadow=true;g.add(b);for(const x of [-.98,-.33,.33,.98]){const s=new T.Mesh(stud,mats[c]);s.position.set(x,0,H/2+.07);s.castShadow=true;g.add(s);}
+      if(name){const f=new T.Mesh(new T.PlaneGeometry(W-.2,(W-.2)*.4),label(name,c));f.rotation.x=Math.PI/2;f.position.y=-D/2-.006;g.add(f);}const to=slot(i);g.userData={to,t:quick?1:0,from:new T.Vector3(small?1:-7,-2.6,6.5),turn:(Math.random()-.5)*5,name};g.position.copy(to);group.add(g);return g;}
+    // Two plain rows carry the wall; every named brick above them is a real visitor. When it is full the newest names stay, and one brick counts all the others.
+    const base=N*2,room=N*(small?4:5),spots=new Array(room).fill(null),note=$('.note',sec),send=$('form button',sec),mineKey='portfolio-brick';
+    let people=[],total=0,shared=false,own=null,ownAt=-1e9,more=null,act='rest',t=0,mine=null,time=0,look=[0,0],busy=false,asked=0;
+    try{own=JSON.parse(localStorage.getItem(mineKey));if(!own?.n) own=null;}catch{}
+    for(let i=0;i<base;i++) make('',COL[(i*3+Math.floor(i/N)*2)%COL.length],i,true);
+    const remove=g=>{group.remove(g);const m=g.children.at(-1).material;if(m?.map){m.map.dispose();m.dispose();}};
+    function render(quick){
+      const full=total>room,want=people.slice(0,full?room-1:room),ids=new Set(want.map(b=>b.id));let landed=null;
+      spots.forEach((s,i)=>{if(s&&(!ids.has(s.b.id)||full&&i===room-1)){remove(s.g);spots[i]=null;}});
+      for(const b of [...want].reverse()){let i=spots.findIndex(s=>s?.b.id===b.id);if(i>=0){if(spots[i].b.n===b.n&&spots[i].b.c===b.c) continue;remove(spots[i].g);}else i=spots.indexOf(null);
+        const g=make(b.n,COL[b.c]||COL[0],base+i,quick);spots[i]={b,g};if(b.id===own?.id) landed=g;}
+      const extra=full?total-want.length:0;
+      if(more&&more.n!==extra){remove(more.g);more=null;}if(extra&&!more) more={n:extra,g:make('+'+extra.toLocaleString(document.documentElement.lang),'#f1ece0',base+room-1,true)};
+      mine=landed||spots.find(s=>s&&s.b.id===own?.id)?.g||null;return landed;
+    }
     let picked=0;const cols=$('.colours',sec),names=['Yellow','Red','Blue','Green','Turquoise','Orange'];
     const pick=(i,focus)=>{picked=i;[...cols.children].forEach((x,k)=>{x.setAttribute('aria-checked',String(k===i));x.tabIndex=k===i?0:-1;});if(focus)cols.children[i].focus();};
     COL.slice(0,6).forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',c);b.setAttribute('role','radio');b.setAttribute('aria-label',names[i]);b.onclick=()=>{pick(i);fx('snap');};b.onkeydown=e=>{const way={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(way){e.preventDefault();pick((i+way+6)%6,true);}};cols.append(b);});pick(0);
     const view=(c,asp)=>small?cam(3.9,-49,12,3.9,0,.4,37)(c,asp):cam(-.6+look[0]*1.6,-42,9.5+look[1],-.6,0,6.2,31)(c,asp);
-    const status=()=>{live.textContent=shared?tr(total===0?'Be the first to leave a brick.':total===1?'1 visitor brick so far':'{n} visitor bricks so far',{n:total}):tr(list.length>base?'Your brick is saved on this device.':'Your brick stays on this device.');note.hidden=!shared;};
-    const put=(b,quick)=>{if(b.id){if(seen.has(b.id))return null;seen.add(b.id);}return add(b.n,COL[b.c]||COL[0],quick);};
+    const status=()=>{live.textContent=shared?tr(total===0?'Be the first to leave a brick.':total===1?'1 person has left a brick':'{n} people have left a brick',{n:total.toLocaleString(document.documentElement.lang)}):tr(own?'Your brick is saved on this device.':'Your brick stays on this device.');
+      note.hidden=!shared;const change=own&&(!shared||people.some(b=>b.id===own.id)||performance.now()-ownAt<3e4);send.textContent=tr(change?'Change my brick':'Add my brick');note.textContent=tr(change?'One brick each: a new name replaces yours. Everyone who visits can see it.':'Everyone who visits can see this name.');};
     const throwIt=g=>{mine=g;act='throw';t=0;fx('whoosh');};
     async function read(){
       asked=performance.now();
-      try{const res=await fetch('api/bricks');if(!res.ok) throw 0;const data=await res.json(),first=!shared;shared=true;total=data.total;const fresh=data.bricks.slice(0,max-base).reverse();fresh.forEach(b=>put(b,first||reduced));}
-      catch{if(!shared&&list.length===base){try{const b=JSON.parse(localStorage.getItem(mineKey));if(b)put(b,true);}catch{}}}
+      try{const res=await fetch('api/bricks');if(!res.ok) throw 0;const data=await res.json(),first=!shared;shared=true;people=data.bricks;total=data.total;
+        // The list can be a few seconds old: his own fresh brick always counts.
+        if(own?.id&&performance.now()-ownAt<3e4){if(!people.some(b=>b.id===own.id)) total=Math.max(total,ownTotal);people=[own,...people.filter(b=>b.id!==own.id)];}
+        render(first||reduced);}
+      catch{if(!shared&&own){own.id=own.id||'me';people=[own];total=1;render(true);}}
       status();
     }
+    let ownTotal=0;
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(busy) return;const name=form.who.value.replace(/\s+/g,' ').trim();
       const wrong=()=>{live.textContent=tr('Please type a first name, letters only.');form.who.setAttribute('aria-invalid','true');form.who.focus();};
       form.who.removeAttribute('aria-invalid');if(!/^\p{L}[\p{L}\p{M}'’ -]*$/u.test(name)) return wrong();
-      let b={n:name[0].toUpperCase()+name.slice(1),c:picked};
+      let b={id:'me',n:name[0].toUpperCase()+name.slice(1),c:picked},count=1,again=!!own;
       if(shared){
         busy=true;let res;try{res=await fetch('api/bricks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,colour:picked})});}catch{}busy=false;
         if(res?.status===400) return wrong();
-        if(res?.status===429){live.textContent=tr('You’ve already left your bricks today. Come back tomorrow!');return;}
+        if(res?.status===429){live.textContent=tr('Too many bricks from this connection today. Come back tomorrow!');return;}
         if(!res?.ok){live.textContent=tr('That didn’t work. Please try again.');return;}
-        const data=await res.json();b=data.brick;total=data.total;
-      }else{if(mine||list.length>base){const old=list.pop();group.remove(old);}try{localStorage.setItem(mineKey,JSON.stringify(b));}catch{}}
-      const g=put(b,reduced);form.who.value='';form.who.blur();if(g){throwIt(g);if(reduced)thank(g);}status();
+        const data=await res.json();b=data.brick;count=data.total;again=data.replaced;
+      }
+      const before=mine;own=b;ownAt=performance.now();ownTotal=total=count;people=[b,...people.filter(x=>x.id!==b.id&&(shared||x.id!=='me'))];try{localStorage.setItem(mineKey,JSON.stringify(b));}catch{}
+      const g=render(reduced);form.who.value='';form.who.blur();if(g&&g!==before){g.userData.again=again;throwIt(g);if(reduced)thank(g);}status();
     });
-    const thank=g=>{act=reduced?'rest':'wave';t=0;say(bubble,tr('Thanks, {name}!',{name:g.userData.name}),3200);};
+    const thank=g=>{act=reduced?'rest':'wave';t=0;say(bubble,tr(g.userData.again?'Done, {name}! I swapped your brick.':'Thanks, {name}!',{name:g.userData.name}),3200);};
     document.addEventListener('portfolio:language',()=>setTimeout(status));
     addEventListener('pointermove',e=>{if(e.pointerType==='mouse')look=[e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2];},{passive:true});
     new IntersectionObserver(e=>{if(e[0].isIntersecting&&!asked)read();},{rootMargin:'100% 0px'}).observe(sec);
     loop(sec,(ctx,w,h,dt)=>{
       time+=dt;t+=dt;if(shared&&performance.now()-asked>30000) read();
-      for(const g of list){const u=g.userData;if(u.t<1){u.t=Math.min(1,u.t+dt/(g===mine?1.15:.9));const e=smooth(u.t);g.position.lerpVectors(u.from,u.to,e);g.position.z+=Math.sin(e*Math.PI)*(g===mine?4.5:1);g.position.y-=Math.sin(e*Math.PI)*2.6;g.rotation.set(0,(1-e)*u.turn*2,(1-e)*u.turn);if(u.t===1){fx('snap');if(g===mine)thank(g);}}
+      for(const s of spots){if(!s) continue;const g=s.g,u=g.userData;if(u.t<1){u.t=Math.min(1,u.t+dt/(g===mine?1.15:.9));const e=smooth(u.t);g.position.lerpVectors(u.from,u.to,e);g.position.z+=Math.sin(e*Math.PI)*(g===mine?4.5:1);g.position.y-=Math.sin(e*Math.PI)*2.6;g.rotation.set(0,(1-e)*u.turn*2,(1-e)*u.turn);if(u.t===1){fx('snap');if(g===mine)thank(g);}}
         else if(g===mine&&!reduced){const p=Math.max(0,Math.sin(time*3.2))*.22;g.position.y=u.to.y-.16-p;}}
       const wave=act==='wave'||act==='throw',ix=act==='throw'?Math.min(7,t*9):act==='wave'?Math.min(20,t*12):0;if(act==='wave'&&t>1.75)act='rest';
       const o={clip:wave?'dev_wave':'dev_turn',index:ix,place:small?[-2.2,-2.6]:[-2.3,-2],yaw:small?.2:.28,look:[look[0]*.5+.1,-look[1]*.12],light:556,extras:group,view};brick.set(ctx,w,h,o);
       if(bubble.classList.contains('is-on'))pinTo(bubble,new T.Vector3(o.place[0],o.place[1],12.6),sec,view);
     });
-    window.wallTest=()=>({named:list.slice(base).map(g=>g.userData.name),total,shared});
+    window.wallTest=()=>({named:spots.filter(Boolean).map(s=>s.b.n),more:more?.n||0,total,shared,own,room});
   }
 
   // ------------------------------------------------ 2. Projects on screens he rolls into place

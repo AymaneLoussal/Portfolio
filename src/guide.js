@@ -128,8 +128,13 @@
       const seen=document.elementsFromPoint(Math.max(r.left,him.left)+w/2,Math.max(r.top,him.top)+h/2).find(node=>!root.contains(node));
       if(seen&&(el===seen||el.contains(seen))){best=el;most=w*h;}
     }
-    // The printer is worth crossing the page for.
-    return best||[...document.querySelectorAll('[data-guide]')].find(el=>{const r=el.getBoundingClientRect();return usable(el,r)&&r.right<innerWidth;})||null;
+    if(best) return best;
+    // The printer is worth crossing the page for, every time.
+    const open=el=>{const r=el.getBoundingClientRect();if(!usable(el,r)||r.left<0||r.right>innerWidth) return false;const seen=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2).find(node=>!root.contains(node));return !!seen&&(el===seen||el.contains(seen));};
+    const printer=[...document.querySelectorAll('[data-guide]')].find(open);if(printer||small.matches) return printer||null;
+    // On a computer he stands in the margin, so he walks over to the nearest button. Once each, or he would never stand still.
+    const x=him.left+him.width/2,y=him.top+him.height/2,far=el=>{const r=el.getBoundingClientRect();return Math.hypot(Math.max(r.left-x,0,x-r.right),(Math.max(r.top-y,0,y-r.bottom))*.6);};
+    return [...document.querySelectorAll('main .project-open,main .button,main .brick-button,main .text-link,main .project-links a,main .project-slide a,main .world-outro a,main .socials a,main .dev-heading a,main [data-save-contact],main #copy-email-btn')].filter(el=>!greeted.has(el)&&far(el)<innerWidth*.62&&open(el)).sort((a,b)=>far(a)-far(b))[0]||null;
   }
   function measure(){
     const r=hide.el.getBoundingClientRect(),pad=hide.pad,cell=root.offsetWidth,left=r.left-pad,right=r.right+pad,half=cell*.1;

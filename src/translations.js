@@ -450,5 +450,11 @@ window.portfolioTranslations = {
   "Languages": "Langues",
   "Arabic, English, French": "Arabe, anglais, français",
   "Save my contact": "Enregistrer mon contact",
-  "Want to keep my contact? Click, it goes in your phone.": "Vous voulez garder mon contact ? Cliquez, il va dans votre téléphone."
+  "Want to keep my contact? Click, it goes in your phone.": "Vous voulez garder mon contact ? Cliquez, il va dans votre téléphone.",
+  "1 person has left a brick": "1 personne a posé sa brique",
+  "{n} people have left a brick": "{n} personnes ont posé leur brique",
+  "Change my brick": "Changer ma brique",
+  "One brick each: a new name replaces yours. Everyone who visits can see it.": "Une brique par personne : un nouveau prénom remplace le vôtre. Tous les visiteurs le voient.",
+  "Too many bricks from this connection today. Come back tomorrow!": "Trop de briques depuis cette connexion aujourd’hui. Revenez demain !",
+  "Done, {name}! I swapped your brick.": "C’est fait, {name} ! J’ai changé votre brique."
 };
