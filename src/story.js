@@ -1,0 +1,180 @@
+/* Scroll story: the brick character in live 3D. Scrolling moves him through his film, dragging turns him around. */
+(() => {
+  'use strict';
+  const root=document.getElementById('story');if(!root)return;
+  const canvas=root.querySelector('canvas'),stage=root.querySelector('.story-stage'),end=root.querySelector('.story-end'),name=root.querySelector('.story-name'),hint=root.querySelector('.story-hint'),labels=[...root.querySelectorAll('[data-from]')];
+  const leave=()=>{root.remove();document.documentElement.classList.remove('story-on');dispatchEvent(new Event('resize'));};
+  if(!window.THREE||!window.DecompressionStream||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash){leave();return;}
+  const T=THREE,V=T.Vector3,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
+  const small=matchMedia('(max-width:767px)').matches;
+
+  // How much scrolling each part of the film gets: still moments pass quickly, tricks and changes get room.
+  const pace=[[0,1.9],[125,1.9],[136,2.6],[172,2.6],[184,1],[232,1.2],[395,1.5],[408,2.6],[446,2.6],[460,1],[512,.9],[530,1.2],[556,1.3],[575,2.2],[640,3.2],[880,3.2],[900,1.1],[948,1]];
+  const along=[0];
+  for(let i=0;i<948;i++){let k=0;while(pace[k+1][0]<=i&&k<pace.length-2)k++;const [a,x]=pace[k],[b,y]=pace[k+1];along.push(along[i]+1/mix(x,y,clamp((i-a)/(b-a))));}
+  const total=along[948];
+  const FIRST=22;   // he is already in view on arrival
+  function frameAt(p){const w=mix(along[FIRST],total,clamp(p));let lo=0,hi=948;while(hi-lo>1){const m=(lo+hi)>>1;if(along[m]<=w)lo=m;else hi=m;}return lo+(w-along[lo])/(along[hi]-along[lo]);}
+
+  // Same film look as the Blender renders (AgX, medium high contrast).
+  T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`
+  vec3 agx(vec3 v){v=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104)*v;
+   v=clamp((log2(max(v,1e-10))+12.47393)/16.5,0.,1.);vec3 a=v*v,b=a*a;
+   return 15.5*b*a-40.14*b*v+31.96*b-6.868*a*v+.4298*a+.1191*v-.00232;}
+  vec3 CustomToneMapping(vec3 color){vec3 v=agx(color*toneMappingExposure);float l=dot(v,vec3(.2126,.7152,.0722));v=pow(max(v,0.),vec3(1.42));l=dot(v,vec3(.2126,.7152,.0722));v=l+(v-l)*1.1;
+   v=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116)*v;return pow(clamp(v,0.,1.),vec3(2.2));}`);
+
+  let R;
+  try{R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}catch{leave();return;}
+  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.CustomToneMapping;R.toneMappingExposure=1;R.physicallyCorrectLights=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene();scene.background=new T.Color(0x07080b);
+  const camera=new T.PerspectiveCamera(30,1,.3,220);
+  const uLink={value:[]},uFrame={value:0},uBones={value:[]};
+
+  // Soft studio cards for the shine on the plastic.
+  (()=>{const s=new T.Scene();s.background=new T.Color(.016,.018,.022);
+    const card=(x,y,z,w,h,r,g,b)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(r,g,b),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);};
+    card(-7,-15,9,7,7,9,8.4,7.6);card(9,-18,0,8,8,2.2,2.4,2.7);card(-8,5,12,3,3,20,16,13);card(8,5,12,3,3,16,17,20);card(0,0,14,6,6,5,4.8,4.6);card(-14,-13,3,4,5,1.8,1.7,1.6);
+    for(const x of [-24,-8,8,24])card(x,9,3,.5,18,9,6.5,4);
+    const p=new T.PMREMGenerator(R);const e=p.fromScene(s,.012).texture;scene.environment=e;p.dispose();})();
+
+  // Every brick keeps its own colour, bones and moment of change.
+  function material(kind,scale,opts={}){
+    const patch=shader=>{
+      shader.uniforms.uFrame=uFrame;shader.uniforms.uBones=uBones;
+      const skin=kind==='body'||kind==='face',inst=kind==='inst';
+      shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+        uniform float uFrame;attribute vec4 aCol;attribute vec2 aSwap;varying vec4 vCol;
+        ${inst?'attribute vec3 iPos,iSize;':'attribute vec3 aCen,aDir;'}
+        ${skin?'uniform mat4 uBones[21];attribute vec4 aSkin;':''}
+        ${kind==='face'?'attribute vec3 aM0,aM1,aM2;uniform vec3 uFace;':''}`)
+      .replace('#include <begin_vertex>',`
+        float inA=clamp((uFrame-aSwap.x)/5.,0.,1.),outA=clamp((uFrame-aSwap.y-3.)/9.,0.,1.);
+        float grow=inA*(1.+sin(inA*3.14159265)*.28)*(1.-pow(outA,1.4)),fly=(1.-inA)*.55+(outA>0.?pow(outA,.8)*2.6:0.);
+        ${inst?'vec3 transformed=iPos+position*iSize*grow;':`vec3 rest=position/${scale}.;${kind==='face'?'rest+=(aM0*uFace.x+aM1*uFace.y+aM2*uFace.z)/400.;':''}vec3 cen=aCen/${scale}.;
+        vec3 transformed=aSwap.x<-2900.&&aSwap.y>2900.?rest:cen+(rest-cen)*grow+aDir/60.*fly;if(grow<.004)transformed=cen;`}
+        ${skin?'transformed=(aSkin.z*(uBones[int(aSkin.x)]*vec4(transformed,1.)).xyz+aSkin.w*(uBones[int(aSkin.y)]*vec4(transformed,1.)).xyz)/(aSkin.z+aSkin.w);':''}
+        vCol=aCol;`)
+      .replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal;${skin?'objectNormal=mat3(uBones[int(aSkin.x)])*objectNormal;':''}`);
+      if(kind==='face')shader.uniforms.uFace=uFace;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vCol;')
+        .replace('#include <color_fragment>','vec3 lin=pow(vCol.rgb,vec3(2.2));bool glow=vCol.a<.003;diffuseColor.rgb=glow?vec3(0.):lin;')
+        .replace('#include <roughnessmap_fragment>','float roughnessFactor=glow?1.:max(vCol.a,.16);')
+        .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+          iblIrradiance*=.12;radiance*=${opts.shine};`)
+        .replace('#include <emissivemap_fragment>',opts.set?'#include <emissivemap_fragment>':'if(glow)totalEmissiveRadiance+=lin*3.2;');
+      if(opts.set){
+        shader.uniforms.uLink=uLink;
+        shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+        // Same light linking as the film: the portrait lights do not reach the wall. The strips glow on wall and floor.
+        shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+          varying vec3 vW;uniform float uLink[NUM_SPOT_LIGHTS];float strip(float x){return abs(mod(x+11.,12.)-6.);}`)
+          .replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace('getSpotDirectLightIrradiance( spotLight, geometry, directLight );','getSpotDirectLightIrradiance( spotLight, geometry, directLight );\ndirectLight.color*=vW.y>7.?uLink[ i ]:1.;'))
+          .replace('#include <emissivemap_fragment>',`if(glow)totalEmissiveRadiance+=lin*3.2;else if(vW.y>7.){float d=strip(vW.x);totalEmissiveRadiance+=lin*vec3(1.,.66,.36)*(2.2*exp(-d*3.)+.3*exp(-d*.7));}
+          else if(vCol.a<.2&&vW.z>-.1){vec3 r=reflect(normalize(vW-cameraPosition),vec3(0.,0.,1.));if(r.y>.01){float k=(7.6-vW.y)/r.y,x=vW.x+r.x*k,z=vW.z+r.z*k,d=strip(x),F=.05+.75*pow(1.-r.z,5.);totalEmissiveRadiance+=F*vec3(1.,.7,.4)*(smoothstep(.34,.06,d)*2.2*smoothstep(0.,.8,z)+.12*exp(-d*.6));}}`);
+      }
+    };
+    const m=new T.MeshStandardMaterial({metalness:0,envMapIntensity:1});m.onBeforeCompile=patch;m.customProgramCacheKey=()=>kind+scale+opts.shine+opts.set;
+    const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});d.onBeforeCompile=sh=>{const set=opts.set;opts.set=false;patch(sh);opts.set=set;};d.customProgramCacheKey=()=>'d'+kind+scale;
+    return [m,d];
+  }
+  const uFace={value:new V()};
+  let H,A,ready=false;
+  const actor=new T.Group(),turn=new T.Group();turn.add(actor);scene.add(turn);
+  const desk=new T.Group();const parts={};
+  function mesh(kind,g,scale,parent,shadow=true,shine=.4,set=false){const [m,d]=material(kind,scale,{shine:shine.toFixed(2),set});const o=new T.Mesh(g,m);o.customDepthMaterial=d;o.frustumCulled=false;o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o;}
+
+  const LI={};
+  function lights(){
+    const use=small?['KEY_Soft','RIM_Left','RIM_Right','FILL_Front','WALL_Halo','WALL_Wash_1','WALL_Wash_2']:['KEY_Soft','RIM_Left','RIM_Right','FILL_Front','WALL_Halo','LEGS_Edge','WALL_Wash_0','WALL_Wash_1','WALL_Wash_2','WALL_Wash_3','SCREEN_Light'];
+    uLink.value=use.map(n=>n.startsWith('WALL')?1:.06);
+    for(const n of use){const l=new T.SpotLight(0xffffff,1,0,1.35,1,2);l.castShadow=n==='KEY_Soft';if(l.castShadow){l.shadow.mapSize.set(small?1024:2048,small?1024:2048);l.angle=.62;l.penumbra=.6;l.shadow.camera.near=6;l.shadow.camera.far=60;l.shadow.bias=-.0006;l.shadow.normalBias=.03;l.shadow.radius=5;}
+      scene.add(l,l.target);LI[n]=l;}
+  }
+  const code=document.createElement('canvas');code.width=640;code.height=410;let codeTex,typed=-1;
+  function type(f){
+    const n=Math.floor(clamp((f-805)/110)*320);if(n===typed)return;typed=n;const c=code.getContext('2d');c.fillStyle='#05070c';c.fillRect(0,0,640,410);
+    [['#ff6b5e',18],['#f4bf4f',36],['#5dc466',54]].forEach(([q,x])=>{c.fillStyle=q;c.beginPath();c.arc(x,16,5,0,7);c.fill();});
+    c.font='17px monospace';const L=["// portfolio.js","const me = {","  name: 'Aymane',","  worlds: ['code',","    'model', 'football'],","};","","function build(idea) {","  return idea","    .map(design)","    .filter(works)","    .ship();","}","build('next thing');"],P=['#6d7a90','#8fb4ff','#e6c9a4','#e6c9a4','#e6c9a4','#8fb4ff','','#c99bff','#8fb4ff','#7fe0d0','#7fe0d0','#7fe0d0','#c99bff','#f4efe6'];
+    let left=n;L.forEach((t,i)=>{if(left<=0)return;c.fillStyle=P[i]||'#fff';const s=t.slice(0,left);c.fillText(s,24,54+i*25);left-=t.length;if(left<=0){c.fillStyle='#7fe9f5';c.fillRect(24+c.measureText(s).width+2,40+i*25,9,18);}});codeTex.needsUpdate=true;
+  }
+
+  async function load(){
+    const res=await fetch('assets/story/story.bin');if(!res.ok)throw new Error('story');
+    const buf=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const hl=new Uint32Array(buf,0,1)[0];H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));const base=4+hl;
+    const TY={int16:Int16Array,int8:Int8Array,uint8:Uint8Array,uint32:Uint32Array,float32:Float32Array},arr=([o,n,t])=>new TY[t](buf,base+o,n);
+    A={};for(const k in H.anim)A[k]={w:H.anim[k].w,d:arr(H.anim[k].d)};
+    const geo=k=>{const h=H.geo[k],g=new T.BufferGeometry(),at=(n,a,s,norm)=>g.setAttribute(n,new T.BufferAttribute(arr(a),s,norm));
+      at('position',h.pos,4);at('normal',h.nor,4,true);at('aCol',h.col,4,true);
+      const sw=arr(h.swap),f=new Float32Array(sw.length);for(let i=0;i<f.length;i++)f[i]=sw[i]/10;g.setAttribute('aSwap',new T.BufferAttribute(f,2));
+      at('aCen',h.cen,4);at('aDir',h.dir,4);at('aSkin',h.skin,4);g.setIndex(new T.BufferAttribute(arr(h.index),1));
+      if(h.morph){const ib=new T.InterleavedBuffer(arr(h.morph),9);[0,1,2].forEach(i=>g.setAttribute('aM'+i,new T.InterleavedBufferAttribute(ib,3,i*3)));}
+      return g;};
+    uBones.value=H.bones.map(()=>new T.Matrix4());while(uBones.value.length<21)uBones.value.push(new T.Matrix4());
+    mesh('body',geo('c_body'),400,actor);mesh('face',geo('c_face'),400,actor,false);parts.ball=mesh('part',geo('o_ball'),400,actor);
+    mesh('part',geo('s_set'),250,scene,false,.1,true);mesh('part',geo('s_desk'),250,desk);parts.chair=mesh('part',geo('o_chair'),400,desk);parts.lid=mesh('part',geo('o_lid'),400,desk);turn.add(desk);
+    const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(H.screen.flat(),3));sg.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));sg.setIndex([0,1,2,0,2,3]);codeTex=new T.CanvasTexture(code);codeTex.anisotropy=8;codeTex.encoding=T.sRGBEncoding;
+    parts.screen=new T.Mesh(sg,new T.MeshBasicMaterial({map:codeTex,side:T.DoubleSide,toneMapped:false}));parts.lid.add(parts.screen);
+    // Studs and small plates: one brick each, drawn many times.
+    const I=arr(H.inst);for(const round of [0,1]){const rows=[];for(let i=0;i<H.instN;i++)if(I[i*13+10]===round)rows.push(i);
+      const b=round?new T.CylinderGeometry(.5,.5,1,small?10:16):new T.BoxGeometry(1,1,1);if(round)b.rotateX(Math.PI/2);
+      const g=new T.InstancedBufferGeometry();g.index=b.index;g.setAttribute('position',b.attributes.position);g.setAttribute('normal',b.attributes.normal);g.instanceCount=rows.length;
+      const a=(n,s,f)=>{const d=new Float32Array(rows.length*s);rows.forEach((r,i)=>d.set(f(I.subarray(r*13,r*13+13)),i*s));g.setAttribute(n,new T.InstancedBufferAttribute(d,s));};
+      a('iPos',3,r=>[r[0],r[1],r[2]]);a('iSize',3,r=>round?[r[3],r[4],r[5]]:[r[3]*.975,r[4]*.975,r[5]]);a('aCol',4,r=>[...[r[6],r[7],r[8]].map(c=>Math.pow(clamp(c),1/2.2)),r[9]]);a('aSwap',2,r=>[r[11],r[12]]);mesh('inst',g,1,scene,false,.12);}
+    lights();size();ready=true;root.classList.add('is-ready');wake();
+  }
+
+  const q0=new T.Quaternion(),q1=new T.Quaternion(),v0=new V(),v1=new V(),v2=new V(),m0=new T.Matrix4(),one=new V(1,1,1);
+  function pose(k,f,at=0){const {w,d}=A[k],i=Math.floor(f),j=Math.min(i+1,948),t=f-i,a=i*w+at,b=j*w+at;v0.fromArray(d,a).lerp(v1.fromArray(d,b),t);q0.fromArray(d,a+3).slerp(q1.fromArray(d,b+3),t);}
+  const val=(k,f,at)=>{const {w,d}=A[k],i=Math.floor(f),j=Math.min(i+1,948);return mix(d[i*w+at],d[j*w+at],f-i);};
+  let W=0,HH=0,frame=FIRST,yaw=0,spin=0,drag=null,raf=0,last=0,slow=0,ratio=Math.min(devicePixelRatio||1,small?1.6:1.75),seen=true,turned=0;
+  function draw(f){
+    uFrame.value=f;
+    H.bones.forEach((n,i)=>{pose('bones',f,i*7);uBones.value[i].compose(v0,q0,one).multiply(m0.makeTranslation(-H.pivots[i][0],-H.pivots[i][1],-H.pivots[i][2]));});
+    uFace.value.set(val('face',f,0),val('face',f,1),val('face',f,2));
+    for(const [k,o] of [['ball',parts.ball],['chair',parts.chair],['lid',parts.lid]]){pose(k,f);o.position.copy(v0);o.quaternion.copy(q0);o.visible=v0.z>-50;}
+    if(f>780)type(f);
+    // Turning happens around him; at the desk the whole workplace turns with him.
+    const hx=val('bones',f,0),hy=val('bones',f,1),atDesk=f>715;
+    turn.position.set(hx,hy,0);turn.rotation.z=yaw;actor.position.set(-hx,-hy,0);
+    if(atDesk){if(desk.parent!==turn)turn.add(desk);desk.position.set(-hx,-hy,0);}else{if(desk.parent!==scene)scene.add(desk);desk.position.set(0,0,0);}desk.visible=f>552;
+    H.lights.forEach((n,i)=>{const l=LI[n];if(!l)return;const a=i*9;l.position.set(val('light',f,a),val('light',f,a+1),val('light',f,a+2));const k=1/Math.PI*(small&&n.startsWith('WALL_Wash')?1.5:1);l.color.setRGB(val('light',f,a+3)*k,val('light',f,a+4)*k,val('light',f,a+5)*k);l.target.position.set(val('light',f,a+6),val('light',f,a+7),val('light',f,a+8)).multiplyScalar(20).add(l.position);});
+    pose('cam',f);camera.position.copy(v0);camera.quaternion.copy(q0);
+    const asp=W/HH,tv=18/val('cam',f,7)/(16/9),push=smooth((f-902)/30);let t2=tv;
+    if(asp>16/9)t2=tv*(16/9)/asp;else if(asp<1)t2=tv*mix(Math.max(.72,Math.min(1,.8/asp*.8)),.8,push)/asp*Math.min(asp/.56,1)*1;
+    camera.aspect=asp;camera.fov=2*Math.atan(t2)*180/Math.PI;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    // On narrow screens the view follows him sideways.
+    if(asp<1.2){v2.set(hx,hy,5).project(camera);camera.projectionMatrix.elements[8]+=v2.x*(1-push)*smooth((1.2-asp)/.3)*.9;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}
+    R.render(scene,camera);
+    end.style.opacity=clamp((f-938)/8);
+    name.style.opacity=1-smooth((f-70)/40);name.style.visibility=f>112?'hidden':'visible';
+    for(const l of labels){const a=+l.dataset.from,b=+l.dataset.to;l.style.opacity=smooth((f-a)/8)*(1-smooth((f-b+8)/8));}
+    hint.style.opacity=turned>2.5||f>820?0:1;
+  }
+  const progress=()=>{const r=root.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight));};
+  function tick(now){
+    raf=0;const gap=now-last,dt=Math.min(.05,gap/1000||.016);last=now;
+    // Slow device: a little less sharp, but still smooth.
+    if(gap<250){slow=gap>26?slow+1:Math.max(0,slow-1);if(slow>24&&ratio>.8){ratio*=.8;slow=0;size();}}const goal=frameAt(progress()),d=goal-frame;
+    frame=Math.abs(d)<.02?goal:frame+d*(1-Math.exp(-dt*8));
+    if(!drag){yaw+=spin*dt;spin*=Math.exp(-dt*2.6);if(Math.abs(spin)<.01)spin=0;
+      // As soon as the story moves on, he faces his own way again.
+      const near=Math.round(yaw/(2*Math.PI))*2*Math.PI,pull=clamp(Math.abs(d)/12)*4+(frame>820?6:0);yaw=near+(yaw-near)*Math.exp(-dt*pull);}
+    draw(frame);
+    if(seen&&(frame!==goal||drag||spin||(Math.abs(yaw%(2*Math.PI))>.001&&frame>890)))wake();
+  }
+  function wake(){if(ready&&!raf&&!document.hidden)raf=requestAnimationFrame(tick);}
+  function size(){W=stage.clientWidth;HH=stage.clientHeight;R.setPixelRatio(ratio);R.setSize(W,HH,false);wake();}
+  const on=()=>{const r=root.getBoundingClientRect(),s=r.bottom>innerHeight*.35;document.documentElement.classList.toggle('story-on',s);seen=r.bottom>0;if(seen)wake();};
+  addEventListener('scroll',on,{passive:true});addEventListener('resize',()=>{if(ready)size();});document.addEventListener('visibilitychange',wake);
+  // Sideways drag turns him; up and down still scrolls the page.
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a')||!ready||frame>830)return;drag={x:e.clientX,t:e.timeStamp};spin=0;stage.setPointerCapture(e.pointerId);stage.classList.add('is-turning');wake();});
+  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,r=dx/Math.min(W,900)*Math.PI*2;yaw+=r;turned+=Math.abs(r);const dt=Math.max(8,e.timeStamp-drag.t)/1000;spin=mix(spin,clamp(r/dt,-9,9),.5);drag={x:e.clientX,t:e.timeStamp};wake();});
+  const drop=e=>{if(!drag)return;if(e.timeStamp-drag.t>90)spin=0;drag=null;stage.classList.remove('is-turning');wake();};
+  stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
+  stage.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s&&frame<830){e.preventDefault();spin=s*2.4;turned+=.6;wake();}});
+  root.querySelector('.story-skip').addEventListener('click',()=>{const y=root.offsetTop+root.offsetHeight;if(window.portfolioLenis)window.portfolioLenis.scrollTo(y,{immediate:true});else scrollTo({top:y,behavior:'instant'});});
+  window.storyTest={go:(f,y=0)=>{frame=f;yaw=y;ready&&draw(f);},ready:()=>ready,frame:()=>frame,yaw:()=>yaw,info:()=>R.info.render};
+  on();load().catch(error=>{console.error(error);leave();});
+})();
