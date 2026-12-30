@@ -425,3 +425,5 @@ picture{display:contents}
 @keyframes guide-talk{50%{transform:translateY(-2.5px)}}
 .guide.is-talking canvas{animation:guide-talk .26s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.guide.is-talking canvas{animation:none}}
+.film-opening.film-done,.film-done .film-stage{background:#090b10}
+.film-done .film-stage video,.film-done #skip-intro{visibility:hidden}
