@@ -392,7 +392,7 @@ picture{display:contents}
 .film-opening #skip-intro{top:18px;bottom:auto;right:18px;min-height:44px;color:#f4efe6;text-shadow:0 1px 8px #000}
 @media(max-width:767px) and (orientation:portrait){
 .film-stage video{height:auto;aspect-ratio:4/5;position:absolute;top:50%;translate:0 -50%;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
-.film-name{top:calc(50% - 62.5vw - 14px);right:auto;left:20px;translate:0 -50%;justify-items:start;font-size:17vw}
+.film-name{top:max(calc(50% - 62.5vw - 38px),85px);right:auto;left:20px;translate:0 -50%;justify-items:start;font-size:17vw}
 .film-line{font-size:9.4vw}
 .film-line--left{left:20px;top:calc(50% - 62.5vw - 10px)}.film-line--right{right:20px;top:calc(50% + 62.5vw + 10px)}
 }
@@ -425,5 +425,17 @@ picture{display:contents}
 @keyframes guide-talk{50%{transform:translateY(-2.5px)}}
 .guide.is-talking canvas{animation:guide-talk .26s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.guide.is-talking canvas{animation:none}}
+.film-opening #film-enter{inset:auto;position:absolute;right:5%;top:calc(50% + clamp(56px,9.5vw,190px)*.86 + 34px);min-height:56px;padding:0 44px;border:1px solid #f4efe6;border-radius:0;background:#f4efe6;color:#12100e;font:600 16px/1 var(--sans);transition:background .25s,color .25s}
+.film-opening #film-enter:hover{background:transparent;color:#f4efe6}
+.film-opening #film-enter:focus-visible{outline:2px solid #f4efe6;outline-offset:5px}
+@media(max-width:767px) and (orientation:portrait){
+.film-opening #film-enter{left:20px;right:20px;top:auto;bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));min-height:58px}
+}
+@media(max-height:480px){.film-opening #film-enter{top:auto;bottom:20px;min-height:46px}}
+#film-dialog{width:min(1200px,calc(100% - 32px));max-height:94dvh;padding:0;border:0;background:#090b10;overflow:hidden}
+#film-dialog.is-portrait{width:min(440px,calc(100% - 24px))}
+#film-dialog video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:94dvh;object-fit:contain}
+#film-dialog.is-portrait video{aspect-ratio:4/5}
+#film-dialog .close-dialog{position:absolute;top:8px;right:8px;z-index:1;background:#090b10b0;color:#eeeef0}
 .film-opening.film-done,.film-done .film-stage{background:#090b10}
 .film-done .film-stage video,.film-done #skip-intro{visibility:hidden}

@@ -31,6 +31,18 @@
     dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});
     dialog.addEventListener('close',()=>dialogOpeners.get(dialog)?.focus());
   });
+  // The full film is only requested once someone asks for it.
+  const filmDialog=$('#film-dialog');
+  $('#full-film-link').addEventListener('click',e=>{
+    e.preventDefault();
+    const size=matchMedia('(max-width:767px) and (orientation:portrait)').matches?'-mobile':'';
+    const video=document.createElement('video');
+    video.controls=true;video.playsInline=true;video.muted=true;video.poster='assets/film/full-film-start'+size+'.webp';video.src='assets/film/full-film'+size+'.mp4';
+    filmDialog.classList.toggle('is-portrait',!!size);
+    filmDialog.querySelector('.film-player').replaceChildren(video);
+    openDialog(filmDialog,e.currentTarget);video.play().catch(()=>{});
+  });
+  filmDialog.addEventListener('close',()=>{const video=filmDialog.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();video.remove();}});
   $$('[data-open-project]').forEach(button=>button.addEventListener('click',()=>{
     const p=projects.find(p=>p.id===button.dataset.openProject);
     $('#project-category').textContent=p.category;$('#project-title').textContent=p.name;$('#project-overview').textContent=p.overview;

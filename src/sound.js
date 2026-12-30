@@ -87,7 +87,8 @@
   try{init();await ctx.resume();if(token!==generation||!enabled)return;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.2,ctx.currentTime+.5);startAmbience();}
   catch{if(token===generation){enabled=false;sync();}}
  }
- function enter(){entered=true;if(!muted())setEnabled(true).then(()=>play('click'));}
+ // Pressing Enter on the first screen always switches the sound on.
+ function enter(){entered=true;return setEnabled(true);}
  button.addEventListener('click',()=>{entered=true;persist(enabled);setEnabled(!enabled);});
  document.addEventListener('portfolio:world',e=>{world=e.detail.world;button.dataset.soundWorld=world;if(enabled){startAmbience();play(world==='football'?'ball':'world');}});
  document.addEventListener('click',e=>{const control=e.target.closest?.('a,button');if(control&&!control.closest('#sound-toggle-btn,#guide'))play(control.closest('#football')?'ball':'click');});
