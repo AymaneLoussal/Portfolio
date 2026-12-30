@@ -93,7 +93,7 @@
       cue(q('.film-line--right'),[{opacity:0,transform:'translateX(24px)',offset:0},{opacity:1,transform:'none',offset:.25},{opacity:1,transform:'none',offset:.8},{opacity:0,transform:'none',offset:1}],2300,400);
     },options);
     // The film ends inside the laptop screen on the page's own background, so the switch cannot be seen.
-    film.addEventListener('ended',()=>{intro.classList.add('film-done');fade(650);},options);
+    film.addEventListener('ended',()=>{intro.classList.add('film-done');document.dispatchEvent(new Event('portfolio:hero-reveal'));fade(650);},options);
     film.play().catch(()=>fade(250));
   }
   // Opened in a background tab: wait until the visitor is looking.
