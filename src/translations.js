@@ -49,7 +49,7 @@ window.portfolioTranslations = {
   "Drag to turn him": "Glissez pour le tourner",
   "Skip intro ↓": "Passer l’intro ↓",
   "Watch the full film": "Voir le film complet",
-  "visitors so far": "visiteurs jusqu’ici",
+  "visits so far": "visites jusqu’ici",
   "Full film": "Film complet",
   "Close film": "Fermer le film",
   "Portfolio opening": "Ouverture du portfolio",
