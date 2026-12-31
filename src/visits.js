@@ -7,7 +7,7 @@
   function show(){
     const fr=document.documentElement.lang==='fr',text=String(people).padStart(4,'0');
     row.replaceChildren(...[...text].map((d,i)=>{const b=document.createElement('i');b.textContent=d;b.style.setProperty('--i',i);if(i<text.length-String(people).length) b.className='empty';return b;}));
-    words.textContent=tr(people===1?'person has visited this portfolio':'people have visited this portfolio');
+    words.textContent=tr('visitors so far');
     box.setAttribute('aria-label',people.toLocaleString(fr?'fr':'en')+' '+words.textContent);
   }
   async function visit(){
