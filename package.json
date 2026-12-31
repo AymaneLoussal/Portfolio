@@ -6,7 +6,7 @@
     "test": "node scripts/browser-check.mjs && node scripts/project-turn-check.mjs && node scripts/portfolio-acceptance.mjs && node scripts/portrait-carousel-check.mjs",
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build-motion.mjs && node scripts/build-page.mjs",
-    "check": "node --check src/app.js && node --check src/story.js && node --check src/guide.js && node --check src/scenes.js && node --check src/printer.js && node --check src/city.js && node --check api/bricks.mjs && node --check src/content.js && node scripts/check.mjs"
+    "check": "node --check src/app.js && node --check src/story.js && node --check src/guide.js && node --check src/scenes.js && node --check src/printer.js && node --check src/city.js && node --check api/bricks.mjs && node --check api/visits.mjs && node --check src/visits.js && node --check src/content.js && node scripts/check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
